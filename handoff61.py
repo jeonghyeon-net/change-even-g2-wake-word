@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from struct import unpack_from
 
 
-def bridge(path):
+def bridge(path,transport=bytes):
     raw=path.read_bytes();old=tp.image
     try:
         tp.image=path
@@ -40,12 +40,14 @@ def bridge(path):
         for pc,v in [(0xee18,value),(0xee1a,unpack_from('<I',ctx,8)[0])]:
             off=int(code[pc][-1],0)-int(code[0xee16][-1]);event[off:off+4]=v.to_bytes(4,'little')
         assert unpack_from('<II',event)==(value,unpack_from('<I',ctx,8)[0])
-        return dispatch(notify,unpack_from('<I',event)[0])
+        received=transport(event)
+        assert received==event
+        return dispatch(notify,unpack_from('<I',received)[0])
     return send
 
 
-def test(path):
-    send=bridge(path);ctx=bytearray(16);q=get(path);probe=Probe(path)
+def test(path,transport=bytes):
+    send=bridge(path,transport);ctx=bytearray(16);q=get(path);probe=Probe(path)
     for seq in (0,17,0xffffffff):
         ctx[8:12]=seq.to_bytes(4,'little')
         for i in range(256):
