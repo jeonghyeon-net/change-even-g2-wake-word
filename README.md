@@ -2,7 +2,20 @@
 
 Even Realities G2의 GX8002B 코덱에서 기존 Hey Even / Hi Even 대신 한국어 호출어 한 개를 검출하기 위한 **비공식 오프라인 실험**이다. 현재 mix45는 순정 NPU 명령과 CPU 코드를 유지하고 네 층의 모델 계수·출력 편향과 필수 CRC만 바꾼다.
 
-**설치용 펌웨어가 아니다.** 순정 구조에서 합성 ‘고래야’ 일부를 검출했지만 오호출과 잡음 성능이 미흡하다. 과거 CPU 실험의 인식률을 순정 NPU 성능으로 해석하면 안 된다. 실물 부팅, 복구, 음성 품질, 배터리, 마이크 DSP, UART 전송과 본체 동작은 미검증이다. 호출 번호 100을 재사용하는 것만으로 AI 제공자가 바뀌지는 않는다.
+**전체 OTA 파일은 만들었지만 실물 설치·복구는 검증하지 않았다.** 합성음에서 ‘고래야’ 96/126, 기존 호출어 0/168. 별도 일상 문장에서는 오호출도 있었다. 사람의 음성 인식률이나 배터리 측정값이 아니다. 호출 번호 100을 재사용하는 것만으로 AI 제공자가 바뀌지는 않는다.
+
+## 처음 읽는 순서
+
+|궁금한 점|읽을 곳|
+|---|---|
+|어디까지 됐나? 왜 문자열이 아니라 모델인가? 음성이 어떻게 이벤트가 되나?|[연구 안내서: 구조·원리·실측 범위·재현](GUIDE.md)|
+|어떤 방법을 시도하고 왜 버렸나? 이전 수치가 왜 다른가?|[시행착오와 선택 근거](HISTORY.md)|
+|다른 호출어로 바꾸거나 오호출을 줄이려면?|[학습·평가 절차](TRAINING.md) — 이름만 바꾸는 기능은 없다.|
+|새 순정 OTA가 나왔거나 모델 위치가 달라졌다면?|[버전 갱신과 호환성 판단](UPDATES.md)|
+|ZIP 파일의 용도와 연결 확인 방법은?|[설치 전 점검](INSTALL.md) — `restore.py`는 기기 복구 도구가 아니다.|
+|기존 결과를 직접 대조하려면?|[통합 실험](ROUND63.md) · [초기 분석 정정](RESEARCH.md) · [버전별 원본 해시](firmware/index.json)|
+
+아래 빌드는 **둘 중 목적에 맞는 하나**를 고른다. 둘 다 순정에서 출발하며 별도의 재학습이나 안경 연결이 필요 없다. `python -O`는 사용하지 않는다.
 
 ### 전체 OTA 준비 (실기 미검증)
 
@@ -30,6 +43,10 @@ python3 -m unittest discover -s tests
 
 **[통합 검증 결과와 재현 방법](ROUND63.md)**: 순정과 시험본에서 동일한 점수로 보정, 후보 선택, 이벤트 FIFO, 알림 헤더와 페이로드를 비교했다. 사용자 명령 두 종류는 각각 0/42회 오호출이었다.
 
+## 과거 실험과 개발 환경
+
+아래 `stream27`은 비교용 과거 후보이며 현재 빌드에 넣지 않는다. 현행 모델만 재현할 때는 [안내서](GUIDE.md)의 최소 절차를 따른다.
+
 ### 연속 학습 시험본 stream27
 
 기본 복원과 NPU·C-SKY 준비 후 `python stream27.py` → `python fit27.py`. 12개 합성 스트림 중 8개 학습, 4개 후보 선택. 특징 추출 전용 임시 명령은 최종 파일에 넣지 않았다. `patches/stream27.raw`를 portable 도구로 data/codec.bin에 적용한 파일의 SHA-256은 `a20bc1d1b969764f2a27a0fc6c40c29687993299b51e1e94404e1488ffd98997`. 편향·계수와 CRC만 256바이트 다르다. 배포본 22종은 교체와 복원만 검사했으며 아래 음성 시험은 2.3.0.24 기준이다.
@@ -56,8 +73,8 @@ python3 -m venv .venv
 pip install -r requirements.txt
 export OPENBLAS_NUM_THREADS=1
 mkdir -p data
-# 2.3.0.24 원본을 이미 보유했다면 data/stock.bin에 놓고 다운로드 생략
-curl -fL https://cdn.evenreal.co/firmware/1dbdf37b03a1169c384945e94d671371.bin -o data/stock.bin
+# 저장소에 포함된 순정 사용. 다른 파일이 이미 있으면 덮어쓰지 않는다.
+cp -n firmware/2.3.0.24.bin data/stock.bin
 python restore.py
 python -m unittest discover -s tests
 python -c 'import verify21; verify21.test()'
@@ -102,5 +119,5 @@ python build22.py
 ## 자료 안내
 
 - [연구 노트와 성능 비교, 파일별 실행 범위](RESEARCH.md)
-- [시험본 전체 SHA-256](patches/sha256.json) · [검증 도구](g2lab/) · [테스트](tests/)
+- [초기 차분 시험본 4개 SHA-256](patches/sha256.json) · [검증 도구](g2lab/) · [테스트](tests/)
 - 자료 출처: [g2flash](https://github.com/jimrandomh/g2flash), [NationalChip SDK](https://github.com/NationalChip/lvp_kws), [Grus C-model](https://github.com/NationalChip/gxDNN), [Even Hub](https://github.com/even-realities), [커뮤니티 복구 도구와 제한](https://github.com/AM-Guru/evenRealities-webflasher). 케이스 복구 지원은 안경 본체의 복구 보장이 아니다.
