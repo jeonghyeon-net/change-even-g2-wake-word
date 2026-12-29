@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import train34
 
 
-def main():
+def main(early=False):
     raw=stock.read_bytes();assert process(raw,process(raw))==raw
     rng=np.random.default_rng(37);batch=[]
     texts=['고래야']*6+['오래야','거래야','그래야','고래가','고래','노래야','헤이 이븐','하이 이븐','Hey Even','Hi Even','불 꺼줘','몇 시야']
@@ -21,8 +21,12 @@ def main():
                 start=end
         pcm=np.pad(np.concatenate(chunks),(0,16000))
         for n in (0,100):batch.append((features(pcm+n*rng.normal(size=len(pcm))),pos,neg))
-    prefix='/tmp/g2solo37_'
+    prefix='/tmp/g2early40_' if early else '/tmp/g2solo37_'
     with ThreadPoolExecutor(12) as pool:
+        if early:
+            for j,(x,_) in enumerate(pool.map(lambda t:capture(t[0],raw,early=True),batch)):
+                np.savez(prefix+str(j)+'.npz',v=np.c_[x,np.ones(len(x))],pos=batch[j][1],neg=batch[j][2])
+            return
         for j,(_,z) in enumerate(pool.map(lambda t:capture(t[0],raw,True),batch)):
             assert np.array_equal(z[:-1,:64],z[1:,64:])
             np.savez(prefix+str(j)+'.npz',v=z[:,:64],pos=batch[j][1],neg=batch[j][2])

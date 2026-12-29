@@ -23,7 +23,8 @@ def main(names=('time34','solo37')):
     with tempfile.TemporaryDirectory() as d:
         paths=[]
         for name in names:
-            p=Path(d)/name;p.write_bytes(apply(stock.read_bytes(),Path('patches/'+name+'.raw').read_bytes(),True));paths.append(p)
+            patch=Path('patches/'+name+'.raw').read_bytes()
+            p=Path(d)/name;p.write_bytes(apply(stock.read_bytes(),patch,True,len(patch)==12080));paths.append(p)
         with ThreadPoolExecutor(6) as pool:
             jobs=[(p,g,labels,pool.submit(scores,(p,x))) for g,x,labels in trials() for p in paths]
             for p,g,labels,job in jobs:
