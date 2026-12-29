@@ -1,0 +1,68 @@
+# Even G2 — ‘고래야’ 호출어 연구
+
+Even Realities G2의 GX8002B 코덱에서 기존 Hey Even / Hi Even 대신 한국어 호출어 한 개를 검출하기 위한 **비공식 오프라인 실험**이다. 목표는 순정 NPU 명령, DSP, 입출력, 디코더와 절전 경로를 유지하면서 마지막 분류층만 재학습하는 것이다.
+
+**설치용 펌웨어가 아니다.** 순정 분류층의 출력을 교환하고 점수를 근사 재현했다. 순정 구조에서 ‘고래야’ 인식은 아직 달성하지 못했다. 과거 CPU 실험의 인식률을 순정 NPU 성능으로 해석하면 안 된다. 실물 부팅, 복구, 음성 품질, 배터리, 마이크 DSP, UART 전송과 본체 동작은 미검증이다. 호출 번호 100을 재사용하는 것만으로 AI 제공자가 바뀌지는 않는다.
+
+## 다른 버전 검사
+
+`python -m g2lab.portable 새파일.bin`으로 EVENOTA 또는 FWPK를 검사한다. 버전 번호나 절대 주소 대신 모델 서명 검색 후 명령과 가중치 전체의 해시를 확인한다. 같은 모델이 이동한 경우도 처리한다. `--head 분류층.raw --out 결과.test`는 같은 희소 배치의 766바이트 분류층을 적용하는 연구용 옵션이다. 모델이 달라졌거나 중복되면 중단한다. 구조 검사는 실기 호환성을 보장하지 않는다. 과거 차분 복원용 restore.py와 달리 이 도구는 펌웨어 파일 전체의 해시를 고정하지 않는다.
+
+## 재현
+
+Linux x86-64, Python 3.12 기준. 데이터 파일은 eSpeak 합성 음성 또는 그 출력이며 사람의 녹음은 없다. 검사에 `assert`를 사용하므로 `python -O`는 쓰지 않는다. 아래 명령은 저장소 루트에서 실행한다.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1
+mkdir -p data
+# 2.3.0.24 원본을 이미 보유했다면 data/stock.bin에 놓고 다운로드 생략
+curl -fL https://cdn.evenreal.co/firmware/1dbdf37b03a1169c384945e94d671371.bin -o data/stock.bin
+python restore.py
+python -m unittest discover -s tests
+python -c 'import verify21; verify21.test()'
+```
+
+`restore.py`는 원본 SHA-256 두 건과 무수정 재조립을 먼저 검증한 뒤 `patches/`의 zlib 압축 XOR 차분으로 네 개의 `.fwpk.test`를 로컬에 복원한다. 각 시험본 SHA-256과 FWPK CRC를 검사한다. 다른 버전에는 적용하지 않는다. OTA를 전송하지 않는다. 원본과 SDK 바이너리의 권리는 각 제공자에게 있다.
+
+### NPU 시뮬레이터
+
+기존 실험은 외부 의존성 경로가 고정되어 있다. 새 격리 환경에서 아래 경로가 비어 있는지 확인하고 사용한다. `gcc`, `g++`, `git` 필요. SDK 전체를 빌드할 필요는 없다.
+
+```bash
+git clone https://github.com/NationalChip/gxDNN.git /tmp/g2gxhost
+git -C /tmp/g2gxhost checkout 0637b47c8fa0031f8f5651a903cd7d14716382fd
+git clone https://github.com/NationalChip/lvp_kws.git /tmp/lvp_kws
+git -C /tmp/lvp_kws checkout 8bf9ee5cb6eeb226011e61c15fa4981b83b93bd5
+python stock23.py
+python head24.py
+python tap25.py
+python basis25.py
+```
+
+`head24.py`의 선행 검사에는 구형 CTC 모델 크기 시험도 포함된다. 거기서 출력되는 `not runnable`은 중간 CTC 버전을 가리킨다. `tap25.py`는 실패한 직접 판독 대조군이다. `basis25.py`는 64회 측정을 사용한다. 가중치 변경 실험 전에 `python model_probe.py`로 원본 일치를 확인한다.
+
+### C-SKY 및 과거 실험
+
+[툴체인](https://github.com/Taixin-Semiconductor/XuanTie-CSKY-Toolchains/releases/download/untagged-714ed6e395fc96712ea8/csky-elfabiv2-tools-x86_64-minilibc-20250328.tar.gz) 다운로드 후 SHA-256을 검증한다.
+
+```bash
+echo 'ad5c8564ada7fbf77acb952448b03a394d7aafb56c945b2f8698d598076a69f9  csky-elfabiv2-tools-x86_64-minilibc-20250328.tar.gz' | sha256sum -c -
+mkdir -p /tmp/csky-tc
+tar xzf csky-elfabiv2-tools-x86_64-minilibc-20250328.tar.gz -C /tmp/csky-tc
+python decision_probe.py
+python compare18.py
+python build22.py
+```
+
+추출 후 `/tmp/csky-tc/bin/csky-abiv2-elf-objdump` 위치를 확인한다. **SDK 원본 Makefile에는 버전 불일치 시 `killall make`가 있다.** 전체 SDK 빌드 실험은 별도 격리 환경에서 해당 줄 제거 후에만 진행한다. `sdk/`에 구형 CTC 설정과 패치를 보관했다. 초기 기록 [archive/BUILD.md](archive/BUILD.md), [archive/REPORT.md](archive/REPORT.md)는 아래 [연구 노트](RESEARCH.md)의 정정이 우선이다.
+
+과거 RNN 캐시가 필요한 경우 `speech8/posteriors.npz`의 각 키를 `speech8/<키>.npy`로 풀고 `speech8/g2posterior_round7.npz`를 `/tmp/g2posterior_round7.npz`로 복사한다. 학습 스크립트는 같은 이름의 모델을 덮어쓸 수 있으므로 별도 작업 복사본에서 실행한다.
+
+## 자료 안내
+
+- [연구 노트와 성능 비교, 파일별 실행 범위](RESEARCH.md)
+- [시험본 전체 SHA-256](patches/sha256.json) · [검증 도구](g2lab/) · [테스트](tests/)
+- 자료 출처: [g2flash](https://github.com/jimrandomh/g2flash), [NationalChip SDK](https://github.com/NationalChip/lvp_kws), [Grus C-model](https://github.com/NationalChip/gxDNN), [Even Hub](https://github.com/even-realities), [커뮤니티 복구 도구와 제한](https://github.com/AM-Guru/evenRealities-webflasher). 케이스 복구 지원은 안경 본체의 복구 보장이 아니다.
