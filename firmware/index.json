@@ -1,0 +1,200 @@
+[
+  {
+    "version": "2.0.1.14",
+    "url": "https://cdn.evenreal.co/firmware/09fe9c0df7b14385c023bc35a364b3a9.bin",
+    "sha256": "d45005d5f75985339b234550b384899bb89fb37cfe4de4928abc9e882f0709e2",
+    "codec": "1c1462aff542d41429203e3a5d4cd53696f973133203cc44b9ae01523a551d03",
+    "fwpk": "0x200",
+    "anchor": 56772,
+    "known": true
+  },
+  {
+    "version": "2.0.3.20",
+    "url": "https://cdn.evenreal.co/firmware/57201a6e7cd6dadeee1bdb8f6ed98606.bin",
+    "sha256": "84866f11895c34d15838736a373a50f06765232e2561fedd8ba1b62ba509c09c",
+    "codec": "1c1462aff542d41429203e3a5d4cd53696f973133203cc44b9ae01523a551d03",
+    "fwpk": "0x200",
+    "anchor": 56772,
+    "known": true
+  },
+  {
+    "version": "2.0.5.12",
+    "url": "https://cdn.evenreal.co/firmware/53486f03b825cb22d13e769187b46656.bin",
+    "sha256": "83e3cc196df2d7bd74f735f2ffbfd9f01c204da2cb73a1fb6fee5119f1125e21",
+    "codec": "1c1462aff542d41429203e3a5d4cd53696f973133203cc44b9ae01523a551d03",
+    "fwpk": "0x200",
+    "anchor": 56772,
+    "known": true
+  },
+  {
+    "version": "2.0.6.14",
+    "url": "https://cdn.evenreal.co/firmware/0c9f9ca58785547278a5103bc6ae7a09.bin",
+    "sha256": "f3c4c40aa122f61e859b82ee5eaa296ac8fa3a96e7b9905fd8d112ded732c5da",
+    "codec": "1c1462aff542d41429203e3a5d4cd53696f973133203cc44b9ae01523a551d03",
+    "fwpk": "0x200",
+    "anchor": 56772,
+    "known": true
+  },
+  {
+    "version": "2.0.7.16",
+    "url": "https://cdn.evenreal.co/firmware/650176717d1f30ef684e5f812500903c.bin",
+    "sha256": "47bdd17b9227d56566280fad42248dbecfe4fc70017ad9c74c3d949e27116b5e",
+    "codec": "1c1462aff542d41429203e3a5d4cd53696f973133203cc44b9ae01523a551d03",
+    "fwpk": "0x200",
+    "anchor": 56772,
+    "known": true
+  },
+  {
+    "version": "2.0.8.20",
+    "url": "https://cdn.evenreal.co/firmware/d2d778f1b3fd8dad8e12dfc000109657.bin",
+    "sha256": "a5e74e6830f4d9f4b8d06e18f11fb7e8f57383e3204504c299c413ce44940c23",
+    "codec": "2efc87460484f3d8f5f8b7413d6a83a78c7c40c26114e99a2d314898dbc7cf88",
+    "fwpk": "0x201",
+    "anchor": 62708,
+    "known": true
+  },
+  {
+    "version": "2.0.9.20",
+    "url": "https://cdn.evenreal.co/firmware/77de41924c3a7e0402921017140c7456.bin",
+    "sha256": "4b0055531530b3206f7e3acf103e30edeba6c35ed746aba09e52083efb6a2592",
+    "codec": "45168da412f0f9d5a339a44c172b863880c89e3c62a429dcaa5fe26196573b68",
+    "fwpk": "0x202",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.1.1.8",
+    "url": "https://cdn.evenreal.co/firmware/51f4af4b287af7b4572b4b3e59cecb89.bin",
+    "sha256": "1aa72ae9bd4e291866193e80f3f950eb35450d87bd3eab1ed017cb5c3875b3fa",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.1.1.12",
+    "url": "https://cdn.evenreal.co/firmware/55c8b82d3d12a82f22453c7e9c8d8e05.bin",
+    "sha256": "75ca2a401f813cf23f864106f4dedbc7e00c4c4b37cd50dcf17f7e9fe503c63e",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.2.0.24",
+    "url": "https://cdn.evenreal.co/firmware/a0a293189243b71ca581bda1493da1da.bin",
+    "sha256": "b3b0e213f7eb9568c97603a011b4a0261f9a4dbf9f7c933ff16b25aeb7efe0a6",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.2.4.34",
+    "url": "https://cdn.evenreal.co/firmware/a6966d807634cc97aec641a0dcca358b.bin",
+    "sha256": "f9a93621a7141e0ae54ca6371cd2f1b4afbffa61f302ace096e0656ba25b1754",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.2.6.10",
+    "url": "https://cdn.evenreal.co/firmware/e28738432d7b612d625331b00383149b.bin",
+    "sha256": "f4dfb0b49ad3de3c2daf17f8a27a157c3dc98411d6a0d3ab2cfd0918f41b9afa",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.2.7.14",
+    "url": "https://cdn.evenreal.co/firmware/ededa3729ef16cb2948fa54c44e1dd09.bin",
+    "sha256": "0fced0aebcc6c88db6f76dba34f91b805d842a5fc297bfd7fa6d6a34ec83cecb",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.2.8.4",
+    "url": "https://cdn.evenreal.co/firmware/d495a1dffb919795e95135e144345f04.bin",
+    "sha256": "df7b8bd18727765eba73be5ab836e0ee4cfd17b5e680046003b8d608d2fbfda7",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.2.9.22",
+    "url": "https://cdn.evenreal.co/firmware/fc250b05e98a9ff998b4b68f5f99f994.bin",
+    "sha256": "a03fbea9f68a9de6bc271daabb9f3a41c59053d1086622c76a4e990f829cc561",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.2.10.10",
+    "url": "https://cdn.evenreal.co/firmware/5d2abaf086ad7cc4709cad679b7b24d1.bin",
+    "sha256": "927879057685a4147c6ba1fe33e5f3740d3cc48f87141a9039204d94516e65b8",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.3.0.24",
+    "url": "https://cdn.evenreal.co/firmware/1dbdf37b03a1169c384945e94d671371.bin",
+    "sha256": "187ccf2bcc5c17a212106e8a376745511e8289c4232b634a7ea94b9bf25a0979",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.3.2.14",
+    "url": "https://cdn.evenreal.co/firmware/7892790e40cffbae6db8a635b335e17f.bin",
+    "sha256": "26b6067665a441b779c47f6b95427b8b4bb5f502aaf527466dadce628aeb00b2",
+    "codec": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "fwpk": "0x203",
+    "anchor": 63492,
+    "known": true
+  },
+  {
+    "version": "2.4.0.24",
+    "url": "https://cdn.evenreal.co/firmware/a0d486afe862a9121657477b98667c95.bin",
+    "sha256": "363198f8d543a5c1181d8a213e9077285cb865700a1885c8dc7c1b9324fd0e05",
+    "codec": "a85dd9988c13b8e113b9882caa901b5d0eb038769dd4042a3a435e852436413e",
+    "fwpk": "0x204",
+    "anchor": 64936,
+    "known": true
+  },
+  {
+    "version": "2.4.1.4",
+    "url": "https://cdn.evenreal.co/firmware/25574db9f32a7b111cf5e93b1a366c46.bin",
+    "sha256": "1706cf2fecf787a101a97e0abeb7646b55a5964cbcf1cb1c2015564d48bbe306",
+    "codec": "657e349272a7e509973701c6bc48e2a3f9cd25ad93d38018c06e71a2e092a4f1",
+    "fwpk": "0x205",
+    "anchor": 65192,
+    "known": true
+  },
+  {
+    "version": "2.5.0.14",
+    "url": "https://cdn.evenreal.co/firmware/c012331bc3a6f6842c0a999cf7df27c5.bin",
+    "sha256": "f6a55cd1826634830cf054897c9e8dbfa56705054db7e71bafaef1af608b652e",
+    "codec": "e5991247f9119b3f18d79af71f38c7ec744b323adea8ae01853fe3debaa0d4eb",
+    "fwpk": "0x206",
+    "anchor": 65728,
+    "known": true
+  },
+  {
+    "version": "2.5.1.12",
+    "url": "https://cdn.evenreal.co/firmware/c92706d7d1031818933b65b56f67637c.bin",
+    "sha256": "1d839251ef2e765e5a67c6316e7154860a2c60978ef3fa3710488d1a2c5ba5ce",
+    "codec": "e5991247f9119b3f18d79af71f38c7ec744b323adea8ae01853fe3debaa0d4eb",
+    "fwpk": "0x206",
+    "anchor": 65728,
+    "known": true
+  }
+]

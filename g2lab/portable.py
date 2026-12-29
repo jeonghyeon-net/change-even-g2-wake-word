@@ -14,7 +14,7 @@ CMD, TOTAL, SIZE = 9164, 129964, 766
 
 def locate(raw):
     c = fwpk.Container.parse(raw)
-    if c.build() != raw or sum(s.type == 2 for s in c.sections) != 1:
+    if c.build(check_limit=False) != raw or sum(s.type == 2 for s in c.sections) != 1:
         raise ValueError('Non-canonical FWPK, bad CRC or ambiguous firmware')
     data = c.by_type(2).data
     start = data.find(PREFIX)
@@ -43,7 +43,9 @@ def process(raw, head=None):
     if len(head)!=SIZE or head[4:516]!=old[4:516] or not all(map(math.isfinite,struct.unpack_from('<ee',head))):
         raise ValueError('Expected same sparse layout and finite biases')
     fw.data = fw.data[:p]+head+fw.data[p+SIZE:]
-    result = c.build()
+    result = c.build(check_limit=False)
+    if len(result)!=len(codec):
+        raise ValueError('Codec size changed')
     if fwpk.Container.parse(result).by_type(2).data != fw.data:
         raise ValueError('Readback failed')
     if ota:
