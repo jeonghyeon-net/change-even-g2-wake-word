@@ -1,0 +1,74 @@
+"""Train stock residual FIR and both sparse layers; no runtime additions."""
+from train31 import (stock,process,np,W,unpack,pack,mask,forward,ThreadPoolExecutor,
+                     Path,hashlib,json,struct,zlib,Container,evaluate)
+T=W+0x267c
+
+
+def data(indices):
+    pos=[];neg=[]
+    for i in indices:
+        with np.load('/tmp/g2time34_%d.npz'%i) as d:
+            v=d['v'].astype('f')
+            hist=np.lib.stride_tricks.sliding_window_view(np.pad(v,((10,0),(0,0))),11,axis=0).transpose(0,2,1)
+            pos.append(hist[d['pos']]);neg.append(hist[d['neg']])
+    return np.concatenate(pos),np.concatenate(neg)
+
+
+def filt(x,taps):
+    return x[:,-1]+np.einsum('ntc,tc->nc',x,taps)
+
+
+def train(seed,training,validation):
+    raw=stock.read_bytes();base,active=unpack(raw);rng=np.random.default_rng(seed)
+    m=base.astype('f');b=np.frombuffer(raw,'<f2',128,W+766).astype('f')
+    q=rng.normal(0,12,128).astype('f')*mask[:,0]
+    taps=np.frombuffer(raw,'<f2',704,T).astype('f').reshape(11,64)
+    pos,neg=training;val,other=validation
+    best=None;mom=[0]*3;var=[0]*3
+    for step in range(1,501):
+        M=np.rint(m);Q=np.rint(q);F=taps.astype('<f2').astype('f')
+        hist=np.concatenate([pos.reshape(-1,11,64),neg[rng.choice(len(neg),1024,replace=False)]])
+        x=filt(hist,F);s,z=forward(x,M,b,Q)
+        peak=s[:-1024].reshape(-1,6).argmax(1) if step>50 else np.full(len(pos),seed%6)
+        peak+=6*np.arange(len(pos));idx=np.r_[peak,np.arange(len(s)-1024,len(s))]
+        low=s[-1024:];cut=np.partition(low,-4)[-4]
+        a=1/(1+np.exp(np.clip((s[peak]-cut-.5)/.18,-35,35)))
+        c=1/(1+np.exp(np.clip((cut-low)/.12,-35,35)))
+        g=np.r_[a/a.sum(),-c/c.sum()];z=z[idx]
+        dv=np.where(z>=0,1.0507,z+1.7581)*g[:,None]*Q*.00101684
+        grads=(x[idx].T@dv,z.T@g,np.einsum('nc,ntc->tc',dv@M.T,hist[idx]))
+        for j,(p,grad,allowed,lr,limit) in enumerate(zip((m,q,taps),grads,(active,mask[:,0],1),(.6,1.5,.015),(127,127,2))):
+            mom[j]=.9*mom[j]+.1*grad;var[j]=.99*var[j]+.01*grad**2
+            p+=lr*(1-.85*step/500)*mom[j]/(np.sqrt(var[j])+1e-7)*allowed
+            np.clip(p,-limit,limit,out=p)
+        if step%25==0:
+            threshold=np.partition(forward(filt(other,F),M,b,Q)[0],-2)[-2]+.02
+            scores=forward(filt(val.reshape(-1,11,64),F),M,b,Q)[0].reshape(-1,6)
+            hits=int((scores.max(1)>threshold).sum())
+            if best is None or hits>best[0]:best=(hits,threshold,M,Q,F)
+    return best
+
+
+def main():
+    raw=stock.read_bytes();assert process(raw,process(raw))==raw
+    tr=data(range(8));val=data(range(8,12))
+    with ThreadPoolExecutor(6) as pool:runs=list(pool.map(lambda i:train(i,tr,val),range(6)))
+    print('validation hits',[r[0] for r in runs],flush=True)
+    _,cut,m,q,f=max(runs,key=lambda r:r[0]);a=np.zeros((128,2));a[:,0]=q
+    trial=bytearray(raw);trial[W:W+4]=np.array([.273-cut,-10],'<f2').tobytes()
+    trial[W+516:W+766]=(a[mask]+127).astype('u1').tobytes()
+    trial[W+2046:W+9851]=pack(m,unpack(raw)[1]);trial[T:T+1408]=f.astype('<f2').tobytes()
+    struct.pack_into('<I',trial,44,zlib.crc32(trial[0x958c:]))
+    assert Container.parse(bytes(trial)).build()==trial
+    allowed=set(range(44,48))|set(range(W,W+4))|set(range(W+516,W+766))|set(range(W+2046,W+9851))|set(range(T,T+1408))
+    diff={i for i,(x,y) in enumerate(zip(raw,trial,strict=True)) if x!=y};assert diff<=allowed
+    digest=hashlib.sha256(trial).hexdigest();path=Path('LAB_ONLY_'+digest[:12]+'.fwpk.test')
+    if not path.exists():path.write_bytes(trial)
+    assert path.read_bytes()==trial;print(digest,len(diff),flush=True)
+    tasks=[]
+    for file,seed in [('/tmp/questions29.npz',292),('frozen20.npz',19)]:
+        with np.load(file) as d:
+            rng=np.random.default_rng(seed);x=d['x']
+            for n in (0,100):tasks.append((path,(file,n),x+n*rng.normal(size=len(x)),json.loads(str(d['labels']))))
+    with ThreadPoolExecutor(4) as pool:list(pool.map(evaluate,tasks))
+if __name__=='__main__':main()
