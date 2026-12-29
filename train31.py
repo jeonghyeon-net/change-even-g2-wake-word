@@ -20,9 +20,10 @@ def forward(x,m,b,q):
     return z@q*.00124636,z
 
 
-def train(seed):
+def train(seed,fast=False):
     raw=stock.read_bytes();base,active=unpack(raw);rng=np.random.default_rng(seed)
-    pos,neg=data(range(8));val,other=data(range(8,12))
+    pos,neg=data(list(range(8))+(list(range(12,20)) if fast else []))
+    val,other=data(list(range(8,12))+(list(range(20,24)) if fast else []))
     m=base.astype('f');b=np.frombuffer(raw,'<f2',128,W+766).astype('f')
     q=rng.normal(0,12,128).astype('f')*mask[:,0]
     if seed%2:
@@ -51,9 +52,9 @@ def train(seed):
     return best
 
 
-def main():
+def main(fast=False):
     raw=stock.read_bytes();assert process(raw,process(raw))==raw
-    with ThreadPoolExecutor(6) as pool:runs=list(pool.map(train,range(6)))
+    with ThreadPoolExecutor(6) as pool:runs=list(pool.map(lambda s:train(s,fast),range(6)))
     print('validation hits',[r[0] for r in runs],flush=True)
     _,cut,m,q=max(runs,key=lambda r:r[0]);a=np.zeros((128,2));a[:,0]=q
     trial=bytearray(raw);trial[W:W+4]=np.array([.273-cut,-10],'<f2').tobytes()
