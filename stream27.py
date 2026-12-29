@@ -31,7 +31,7 @@ def verify():
     assert abs(sigmoid(x)-sigmoid(ref)).max()<.001 and abs(pred-y).max()<.002
 
 
-def generate():
+def generate(short=False):
     rng=np.random.default_rng(2727);batch=[]
     for voice in ('ko','ko+m1','ko+f1','ko+m2','ko+f2','ko+f4'):
         for noise in (0,100):
@@ -39,10 +39,14 @@ def generate():
             for rate in (120,150,180,195):
                 for text in rng.permutation(['고래야']*4+['그래야','오래야','거래야','고래','고래가','노래야','Hey Even','Hi Even','안녕하세요','오늘은 뭐 해']):
                     v='en-us' if text.isascii() else voice
-                    x=say(v,str(text),int(rate+rng.integers(-5,6)));clips.append(x);labels.append((i//640,(i+len(x))//640,text=='고래야'));i+=len(x)
+                    x=say(v,str(text),int(rate+rng.integers(-5,6)))
+                    if short:
+                        active=np.flatnonzero(abs(x)>100);x=x[active[0]:active[-1]+1]
+                        x=np.pad(x,(0,3200+(-len(x))%640))
+                    clips.append(x);labels.append((i//640,(i+len(x))//640,text=='고래야'));i+=len(x)
             pcm=np.concatenate(clips);pcm+=rng.normal(size=i)*noise
             batch.append((features(pcm),labels))
     with ThreadPoolExecutor(12) as pool:
         for j,x in enumerate(pool.map(trace,[b[0] for b in batch])):
-            np.savez('/tmp/g2stream27_%d.npz'%j,x=x,labels=batch[j][1]);print(j,len(x),flush=True)
+            np.savez('/tmp/g2stream27_%d.npz'%(j+12*short),x=x,labels=batch[j][1]);print(j,len(x),flush=True)
 if __name__=='__main__':verify();generate()
