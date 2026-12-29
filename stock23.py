@@ -13,6 +13,9 @@ def build(d,tap=False):
     sp.run(['gcc','-no-pie',path,'-I',grus/'include','-L',grus/'lib','-ldriver','-lcmodel','-lm','-lpthread','-lstdc++','-o',exe],check=True);return exe
 
 def features(x):
+    return windows(x,width=13)
+
+def legacy_features(x):
     w=windows(x);f=np.vstack([w[:,:4].reshape(-1,40),w[-1,4:]])
     return np.stack([f[j:j+13] for j in range(0,len(f)-12,4)])
 def infer(exe,w):

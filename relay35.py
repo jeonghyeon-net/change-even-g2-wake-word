@@ -49,7 +49,7 @@ def main():
         with ThreadPoolExecutor(4) as pool:results=list(pool.map(scores,tasks))
         expected=[{('even',101):16,('even',100):9},{},{('target',100):39,('other',100):1},{('target',100):35}]
         for (p,_),rows,want in zip(tasks,results,expected,strict=True):
-            assert len(rows)==7434
+            assert len(rows)==(len(x)-2320)//640+1==7435
             a=replay(stock,rows);b=replay(trial,rows);assert a==b
             counts=Counter((next(g for i,k,_,_,_,g in labels if i<=t<k),payload[0]) for t,_,payload in a)
             assert counts==want,(counts,want)

@@ -24,14 +24,14 @@ def say(lang,text,speed):
     samples=np.frombuffer(b''.join(parts),'<i2');assert len(samples)>2000 and np.ptp(samples.astype(float))>1000
     return np.pad(np.interp(np.arange(0,len(samples),hz/16000),np.arange(len(samples)),samples),(6400,6400))
 
-def windows(x):
+def windows(x,width=11):
     frames=np.lib.stride_tricks.sliding_window_view(x,400)[::160]
     spec=abs(np.fft.rfft(frames*np.hamming(400),512))**2
     edges=700*np.expm1(np.linspace(np.log1p(20/700),np.log1p(8000/700),42))
     t=(np.linspace(0,8000,257)[:,None]-edges[:-1])/np.diff(edges)
     filt=np.maximum(0,np.minimum(t[:,:-1],1-t[:,1:]))
     logs=np.log(np.maximum(spec@filt,1))
-    return np.stack([logs[j:j+11] for j in range(0,len(logs)-10,4)]).astype('<f2')
+    return np.stack([logs[j:j+width] for j in range(0,len(logs)-width+1,4)]).astype('<f2')
 
 def build(d):
     grus=Path('/tmp/g2gxhost/grus');exe=d/'grus'
