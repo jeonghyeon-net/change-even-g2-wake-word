@@ -18,18 +18,27 @@ def filt(x,taps):
     return x[:,-1]+np.einsum('ntc,tc->nc',x,taps)
 
 
-def train(seed,training,validation):
+def train(seed,training,validation,warm=None):
     raw=stock.read_bytes();base,active=unpack(raw);rng=np.random.default_rng(seed)
     m=base.astype('f');b=np.frombuffer(raw,'<f2',128,W+766).astype('f')
     q=rng.normal(0,12,128).astype('f')*mask[:,0]
     taps=np.frombuffer(raw,'<f2',704,T).astype('f').reshape(11,64)
     pos,neg=training;val,other=validation
+    if warm is not None:
+        m=unpack(warm)[0].astype('f')
+        head=np.zeros((128,2),'f');head[mask]=np.frombuffer(warm,'u1',250,W+516).astype('f')-127
+        q=head[:,0].copy();taps=np.frombuffer(warm,'<f2',704,T).astype('f').reshape(11,64)
     best=None;mom=[0]*3;var=[0]*3
     for step in range(1,501):
         M=np.rint(m);Q=np.rint(q);F=taps.astype('<f2').astype('f')
-        hist=np.concatenate([pos.reshape(-1,11,64),neg[rng.choice(len(neg),1024,replace=False)]])
+        if warm is not None and step%10==1:
+            rank=forward(filt(neg,F),M,b,Q)[0]
+            hard=np.argpartition(rank,-256)[-256:]
+            pool=np.setdiff1d(np.arange(len(neg)),hard)
+        sample=rng.choice(len(neg),1024,replace=False) if warm is None else np.r_[hard,rng.choice(pool,768,replace=False)]
+        hist=np.concatenate([pos.reshape(-1,11,64),neg[sample]])
         x=filt(hist,F);s,z=forward(x,M,b,Q)
-        peak=s[:-1024].reshape(-1,6).argmax(1) if step>50 else np.full(len(pos),seed%6)
+        peak=s[:-1024].reshape(-1,6).argmax(1) if step>50 or warm is not None else np.full(len(pos),seed%6)
         peak+=6*np.arange(len(pos));idx=np.r_[peak,np.arange(len(s)-1024,len(s))]
         low=s[-1024:];cut=np.partition(low,-4)[-4]
         a=1/(1+np.exp(np.clip((s[peak]-cut-.5)/.18,-35,35)))
@@ -39,6 +48,7 @@ def train(seed,training,validation):
         grads=(x[idx].T@dv,z.T@g,np.einsum('nc,ntc->tc',dv@M.T,hist[idx]))
         for j,(p,grad,allowed,lr,limit) in enumerate(zip((m,q,taps),grads,(active,mask[:,0],1),(.6,1.5,.015),(127,127,2))):
             mom[j]=.9*mom[j]+.1*grad;var[j]=.99*var[j]+.01*grad**2
+            if warm is not None:lr*=(.05,.1,.2,.3,.45,.6)[seed]
             p+=lr*(1-.85*step/500)*mom[j]/(np.sqrt(var[j])+1e-7)*allowed
             np.clip(p,-limit,limit,out=p)
         if step%25==0:
@@ -49,10 +59,10 @@ def train(seed,training,validation):
     return best
 
 
-def main(prefix='/tmp/g2time34_'):
+def main(prefix='/tmp/g2time34_',warm=None):
     raw=stock.read_bytes();assert process(raw,process(raw))==raw
     tr=data(range(8),prefix);val=data(range(8,12),prefix)
-    with ThreadPoolExecutor(6) as pool:runs=list(pool.map(lambda i:train(i,tr,val),range(6)))
+    with ThreadPoolExecutor(6) as pool:runs=list(pool.map(lambda i:train(i,tr,val,warm),range(6)))
     print('validation hits',[r[0] for r in runs],flush=True)
     _,cut,m,q,f=max(runs,key=lambda r:r[0]);a=np.zeros((128,2));a[:,0]=q
     trial=bytearray(raw);trial[W:W+4]=np.array([.273-cut,-10],'<f2').tobytes()
