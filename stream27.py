@@ -4,9 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from g2lab.portable import process
 
 
-def trace(w):
+def trace(w, *, image=None):
     with tempfile.TemporaryDirectory() as t:
-        e=build(Path(t));b=bytearray(stock.read_bytes())
+        e=build(Path(t));b=bytearray(stock.read_bytes() if image is None else image)
         a=np.frombuffer(b,'<u4',2291,0x958c+0xf804)
         for j,off in [(1612,0),(1623,128)]:
             a[j:j+11]=a[1640:1651];a[j+1]=0x10001bd4+off;a[j+4]=0x40001d00+off
