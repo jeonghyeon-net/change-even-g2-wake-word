@@ -3,10 +3,14 @@ from audio_probe import np,say,windows,Path,tempfile,sp
 import hashlib
 root=Path(__file__).resolve().parent
 stock=root/'data/codec.bin'
-def build(d,tap=False):
+def build(d,tap=False,*,model_offset=None):
     assert hashlib.sha256(stock.read_bytes()).hexdigest()=='b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0'
     src=(root/'grus_run.c').read_text().replace('3944','9164').replace('122868','120800').replace('9056','13056').replace('[440]','[520]').replace('[576]','[3712]').replace('prob[42]','prob[256]')
     src=src[:src.index('  double sum')] + src[src.index('  if(!fwrite'):]
+    if model_offset is not None:
+        assert type(model_offset) is int and 0<=model_offset<2**31
+        assert src.count('0x958c+0xf804')==1
+        src=src.replace('0x958c+0xf804',str(model_offset))
     if tap:src=src.replace('  if(!fwrite','  memcpy(out.prob+2,scratch+0x1bd4,256);\n  if(!fwrite')
     name='tap' if tap else 'stock'
     path=d/(name+'.c');path.write_text(src);grus=Path('/tmp/g2gxhost/grus');exe=d/name
