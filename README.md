@@ -4,6 +4,16 @@ Even Realities G2의 GX8002B 코덱에서 기존 Hey Even / Hi Even 대신 한�
 
 **설치용 펌웨어가 아니다.** 순정 구조에서 합성 ‘고래야’ 일부를 검출했지만 오호출과 잡음 성능이 미흡하다. 과거 CPU 실험의 인식률을 순정 NPU 성능으로 해석하면 안 된다. 실물 부팅, 복구, 음성 품질, 배터리, 마이크 DSP, UART 전송과 본체 동작은 미검증이다. 호출 번호 100을 재사용하는 것만으로 AI 제공자가 바뀌지는 않는다.
 
+### 전체 OTA 준비 (실기 미검증)
+
+[설치 전 점검](INSTALL.md) · [2.3.0.24 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1). 기기와 다른 버전의 패키지를 사용하지 않는다. 새 키트를 생성하려면 고정한 g2flash 소스와 정확한 순정 버전을 지정한다. 기존 ZIP은 덮어쓰지 않는다.
+
+```sh
+git clone https://github.com/jimrandomh/g2flash.git
+git -C g2flash checkout --detach f37010b17ead24313626aab8882b4152d52bfd3c
+python3 prepare_ota.py 2.3.0.24 g2flash/g2flash.py
+```
+
 ### mix45 실험 코덱 만들기
 
 저장소 루트에서 Python 3.12 표준 라이브러리만으로 실행한다. 출력 디렉터리는 미리 만들고 기존 파일은 덮어쓰지 않는다.

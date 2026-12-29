@@ -1,0 +1,41 @@
+# G2 고래야 — 설치 전 점검 (실험용)
+
+실물 설치 및 복구 미검증. 이 ZIP은 안경에 보내는 파일이 아니다. 압축을 풀면 LAB은 변경한 전체 OTA, STOCK은 같은 버전의 순정 배포본이다. STOCK은 기기 백업이나 복구 보장이 아니다. 다른 버전으로 내리지 말 것. 이 시험본은 AI 연결을 변경하지 않는다.
+
+## 안경 없이 파일 검사
+
+ZIP에서 압축을 푼 폴더에서 실행한다. 아래 2.3.0.24는 예시이며 다른 키트라면 해당 버전을 넣는다. Python 3.12 기준이다.
+
+```sh
+python3 preflight.py 2.3.0.24
+```
+
+## 안경이 있을 때 연결 확인 (펌웨어 쓰기 없음)
+
+공식 앱에서 양쪽 펌웨어 버전을 먼저 확인한다. 양쪽 모두 키트와 동일한지 확인할 수 없으면 중단한다. 휴대폰 블루투스를 끄고 안경을 켠다. 아래는 macOS/Linux 기준이며 스캔에 나온 실제 주소 또는 UUID를 왼쪽부터 입력한다. 주변 다른 안경의 주소를 섞지 않는다.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install bleak
+python preflight.py 2.3.0.24 --scan
+python preflight.py 2.3.0.24 --check 'LEFT_ADDRESS' 'RIGHT_ADDRESS'
+```
+
+점검기는 파일 해시, 광고 이름의 좌우 표시, BLE 서비스와 특성 UUID를 확인한다. 기기 버전, 동일한 안경 한 쌍인지, 쓰기 권한, 코덱 교체 가능 여부는 판정하지 않는다. 주소를 공개하지 않는다.
+
+## 전송 도구 준비
+
+```sh
+git clone https://github.com/jimrandomh/g2flash.git
+git -C g2flash checkout --detach f37010b17ead24313626aab8882b4152d52bfd3c
+python g2flash/g2flash.py --help
+```
+
+`build_cfw.sh`는 다른 프로젝트의 펌웨어를 생성하므로 사용하지 않는다. 별도 파일을 만들 필요 없이 ZIP의 LAB 파일이 `-f`용 전체 EVENOTA이다. 연결만 확인하려면 아래 예시에서 주소를 바꾼다. **마지막 옵션을 빼면 실제 전체 펌웨어 전송 모드**다. 기본값은 양쪽이며 부트로더와 메인 앱도 전송 대상이다. 점검 시에도 도구가 보증 관련 확인을 요구할 수 있다.
+
+```sh
+python g2flash/g2flash.py -c 'g2://local?left=LEFT_ADDRESS&right=RIGHT_ADDRESS' -f LAB-goraeya-2.3.0.24.bin --stop-before heartbeat
+```
+
+**현재 권장 중단점은 연결 확인까지다.** 코덱 버전은 순정과 같아 실제 교체를 건너뛸 수 있다. 정상 전송 응답만으로 적용을 판단하지 않는다. 실물 복구 경로가 확인되기 전에는 실제 쓰기를 권하지 않는다. 커스텀 업데이트는 보증 상실과 부팅 불능 위험이 있다.
