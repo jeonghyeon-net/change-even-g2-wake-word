@@ -3,12 +3,18 @@ from stream27 import stock, process, np, tempfile, Path, build, sp, features, sa
 from head24 import W
 
 
-def capture(w,raw,temporal=False):
+def capture(w,raw,temporal=False,early=False):
     with tempfile.TemporaryDirectory() as t:
         e=build(Path(t));b=bytearray(raw)
         a=np.frombuffer(b,'<u4',2291,0x958c+0xf804)
         sources=(0x1580,0x1b54,0x1ad4,0x1580) if temporal else (0x1580,0x1bd4,0x1c54,0x1580)
-        for off,(j,src) in enumerate(zip((1567,1578,1612,1623),sources)):
+        indices=(1567,1578,1612,1623)
+        if early:
+            assert not temporal
+            assert a[1537]==a[1546]==0x10001500
+            a[1537]=a[1546]=0x10001bd4
+            sources=(0x1500,0x1b54,0x1b54,0x1b54)
+        for off,(j,src) in enumerate(zip(indices,sources)):
             off*=128
             a[j:j+11]=a[1640:1651];a[j+1]=0x10000000+src;a[j+4]=0x40001d00+off
             a[j+7:j+9]=0x800080
@@ -17,7 +23,10 @@ def capture(w,raw,temporal=False):
         data=np.fromfile(o,'<f4').reshape(len(w),256)
         assert (data[:,128:].view('<u4')==0xffffffff).all()
         z=data[:,:128].copy().view('<f2').astype(float);assert np.isfinite(z).all()
-        assert np.array_equal(z[:,:64],z[:,192:])
+        assert np.array_equal(z[:,128:192] if early else z[:,:64],z[:,192:])
+        if early:
+            assert np.array_equal(z[:,64:128],z[:,128:192])
+            return z[:,:42],z[:,64:128]
         return z[:,:64],z[:,64:192]
 
 
