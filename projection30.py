@@ -3,11 +3,13 @@ from stream27 import stock, process, np, tempfile, Path, build, sp, features, sa
 from head24 import W
 
 
-def capture(w,raw):
+def capture(w,raw,temporal=False):
     with tempfile.TemporaryDirectory() as t:
         e=build(Path(t));b=bytearray(raw)
         a=np.frombuffer(b,'<u4',2291,0x958c+0xf804)
-        for j,src,off in [(1567,0x1580,0),(1578,0x1bd4,128),(1612,0x1c54,256),(1623,0x1580,384)]:
+        sources=(0x1580,0x1b54,0x1ad4,0x1580) if temporal else (0x1580,0x1bd4,0x1c54,0x1580)
+        for off,(j,src) in enumerate(zip((1567,1578,1612,1623),sources)):
+            off*=128
             a[j:j+11]=a[1640:1651];a[j+1]=0x10000000+src;a[j+4]=0x40001d00+off
             a[j+7:j+9]=0x800080
         p=Path(t)/'instrumented';p.write_bytes(b);o=Path(t)/'out'
