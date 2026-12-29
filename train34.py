@@ -31,7 +31,7 @@ def train(seed,training,validation,warm=None):
     dim=pos.shape[-1];early=dim==43
     if early:
         from early39 import unpack42
-        e,enabled=unpack42(raw);e=e.astype('f')
+        e,enabled=unpack42(raw if warm is None else warm);e=e.astype('f')
         bias=np.frombuffer(raw,'<f2',64,W+0x2bfc).astype('f')
         scale=.0016279220581054688
     def project(h):

@@ -3,12 +3,16 @@ from concurrent.futures import ThreadPoolExecutor
 import train34
 
 
-def main(early=False,tail=False):
+def main(early=False,tail=False,daily=False):
+    assert not daily or tail
     assert not tail or early
     raw=stock.read_bytes();assert process(raw,process(raw))==raw
     rng=np.random.default_rng(37);batch=[]
     texts=['고래야']*6+['오래야','거래야','그래야','고래가','고래','노래야','헤이 이븐','하이 이븐','Hey Even','Hi Even','불 꺼줘','몇 시야']
     if tail:texts+=['지금 몇 시야','오늘 날씨 알려줘','물 한 잔 마시자','고래를 보러 가자','불 좀 꺼 줘','전화 걸어줘']
+    if daily:
+        texts=[t for t in texts if t not in ('오래야','그래야','거래야','노래야')]
+        texts+=['불 좀 꺼 줘','불 좀 켜 줘','조명 꺼 줘','음악 틀어 줘','몇 분 남았어','잘 잤어','거기 어디야','시간 알려 줘']
     for voice in ('ko','ko+m1','ko+f1','ko+m2','ko+f2','ko+f4'):
         chunks=[];pos=[];neg=[];start=0
         for speed in (119,141,159,179,196):
@@ -27,6 +31,7 @@ def main(early=False,tail=False):
         for n in (0,100):batch.append((features(pcm+n*rng.normal(size=len(pcm))),pos,neg))
     prefix='/tmp/g2early40_' if early else '/tmp/g2solo37_'
     if tail:prefix='/tmp/g2tail42_'
+    if daily:prefix='/tmp/g2daily44_'
     with ThreadPoolExecutor(12) as pool:
         if early:
             for j,(x,_) in enumerate(pool.map(lambda t:capture(t[0],raw,early=True),batch)):
