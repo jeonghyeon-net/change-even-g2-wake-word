@@ -1,4 +1,4 @@
-"""Single candidate path, with mocked getter/log calls and fresh queue. Not UART."""
+"""Candidate batches, with mocked getter/log calls and fresh queue. Not UART."""
 from event12 import tp,dp,Probe,trial,stock
 import struct
 B=tp.base
@@ -9,21 +9,25 @@ def get(path):
     old=tp.image
     try:
         tp.image=path;code={}
-        for lo,hi in [(0x8982,0x899e),(0x89da,0x8a08),(0x8a26,0x8aa2),(0x8ab8,0x8b48),(0x8926,0x892e)]:code.update(tp.decode(lo,hi))
+        for lo,hi in [(0x8982,0x8a08),(0x8a26,0x8aa2),(0x8ab8,0x8b48),(0x8926,0x892e)]:code.update(tp.decode(lo,hi))
         return code
     finally:tp.image=old
 
 def execute(code,raw,event):
+    records,value=batch(code,raw,[event] if event else [])
+    if event:assert records==[(event[0],event[1],event[3],0,0)]
+    return value
+
+def batch(code,raw,events,*,insert_only=False):
     mem={Q:0,CTX+8:17,CTX+13:0,0x52004:dp.TABLE}
-    r={'r14':0x53000};flag=False
-    if event:r.update(r0=event[0],r1=event[1],r2=event[2],r3=0,fr0=event[3])
+    r={'r14':0x53000}
     def load(addr):
         if addr in mem:return mem[addr]
         assert dp.TABLE<=addr<dp.TABLE+176
         return struct.unpack_from('<I',raw,addr)[0]
     def block(start,end):
-        pc=B+start
-        for _ in range(160):
+        pc=B+start;flag=False
+        for _ in range(512):
             if pc==B+end:return
             nxt,op,args=code[pc];d,*a=args
             if op in ('ld.w','flds','ld.b','st.w','fsts','st.b'):
@@ -39,6 +43,7 @@ def execute(code,raw,event):
             elif op=='addi':r[d]=r[a[0] if len(a)==2 else d]+int(a[-1],0)
             elif op in ('mult','mula.32.l'):r[d]=(r[d] if op!='mult' else 0)+r[a[0]]*r[a[1]]
             elif op in ('cmplt','fcmplts'):flag=r[d]<r[a[0]]
+            elif op=='cmpne':flag=r[d]!=r[a[0]]
             elif op=='cmphsi':flag=r[d]>=int(a[0])
             elif op=='fcmpzhss':flag=r[d]>=0
             elif op=='fstosi.rz':r[d]=int(r[a[0]])
@@ -55,12 +60,16 @@ def execute(code,raw,event):
             else:raise ValueError(hex(pc),op)
             pc=nxt
         raise AssertionError('step limit')
-    if event:
-        block(0x8982,0x89ce);assert mem[Q]==1
-        assert [mem[Q+4*i] for i in range(1,6)]==[event[0],event[1],event[3],0,0]
+    for event in events:
+        r.update(r0=event[0],r1=event[1],r2=event[2],r3=0,fr0=event[3])
+        block(0x8982,0x89ce)
+        assert 0<=mem[Q]<=8 and set(mem)=={CTX+8,CTX+13,0x52004,*range(Q,Q+20*mem[Q]+4,4)}
+    records=[tuple(mem[Q+20*i+4*j] for j in range(1,6)) for i in range(mem[Q])]
+    if insert_only:return records,None
+    assert all(0<=row[0]<2 for row in records)
     r['r0']=CTX;block(0x8a26,0x8aa2);r['r4']=CTX
-    block(0x8926,0x892e if event else 0x8936)
-    return mem[CTX+13]
+    block(0x8926,0x892e if records else 0x8936)
+    return records,mem[CTX+13]
 
 if __name__=='__main__':
     codes=[get(p) for p in (stock,trial)];assert codes[0]==codes[1]
