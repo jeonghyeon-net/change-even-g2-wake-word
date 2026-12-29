@@ -4,10 +4,10 @@ from train31 import (stock,process,np,W,unpack,pack,mask,forward,ThreadPoolExecu
 T=W+0x267c
 
 
-def data(indices):
+def data(indices,prefix='/tmp/g2time34_'):
     pos=[];neg=[]
     for i in indices:
-        with np.load('/tmp/g2time34_%d.npz'%i) as d:
+        with np.load(prefix+str(i)+'.npz') as d:
             v=d['v'].astype('f')
             hist=np.lib.stride_tricks.sliding_window_view(np.pad(v,((10,0),(0,0))),11,axis=0).transpose(0,2,1)
             pos.append(hist[d['pos']]);neg.append(hist[d['neg']])
@@ -49,9 +49,9 @@ def train(seed,training,validation):
     return best
 
 
-def main():
+def main(prefix='/tmp/g2time34_'):
     raw=stock.read_bytes();assert process(raw,process(raw))==raw
-    tr=data(range(8));val=data(range(8,12))
+    tr=data(range(8),prefix);val=data(range(8,12),prefix)
     with ThreadPoolExecutor(6) as pool:runs=list(pool.map(lambda i:train(i,tr,val),range(6)))
     print('validation hits',[r[0] for r in runs],flush=True)
     _,cut,m,q,f=max(runs,key=lambda r:r[0]);a=np.zeros((128,2));a[:,0]=q
