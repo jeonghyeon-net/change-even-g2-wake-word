@@ -16,10 +16,10 @@ class Probe:
         finally:tp.image=prev
         self.reset()
     def reset(self):self.hist=[0]*20;self.n=0
-    def step(self,scores):
+    def step(self,scores,*,adjustment=0.):
         events=[]
         for j in range(2):
-            e=dp.run(self.raw,self.pre,j,scores,continuation=self.post)
+            e=dp.run(self.raw,self.pre,j,scores,continuation=self.post,adjustment=adjustment)
             if e:events.append(e)
         self.n+=1;return events
     def post(self,passed,r,mem,load):

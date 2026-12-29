@@ -32,7 +32,7 @@ def instructions(image):
 
 def f32(x): return struct.unpack('<f',struct.pack('<f',x))[0]
 
-def run(image, code, idx, scores, *, continuation=None):
+def run(image, code, idx, scores, *, continuation=None, adjustment=0.):
     state, stack, out = 0x80000,0x90000,0xa0000
     r = dict(r1=TABLE+88*idx,r4=state,r6=0,r10=out,r11=idx,r14=stack,r16=idx*88,fr10=1000.)
     mem = {state+92:TABLE,out:f32(scores[0]),out+4:f32(scores[1])}
@@ -55,7 +55,7 @@ def run(image, code, idx, scores, *, continuation=None):
         elif op=='addu': r[d]=r[a[0]]+r[a[1]]
         elif op=='lsli': r[d]=r[a[0]]<<int(a[1])
         elif op=='bsr' and d=='0x8b78': pass
-        elif op=='bsr' and d=='0x8b58': r['fr0']=0.
+        elif op=='bsr' and d=='0x8b58': r['fr0']=f32(adjustment)
         elif op=='bez': assert r[d]!=0 # both stock records major=1
         elif op=='cmplt': flag=r[d]<r[a[0]]
         elif op=='bf' and pc==0x87e0:
