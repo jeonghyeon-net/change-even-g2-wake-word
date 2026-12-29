@@ -21,8 +21,12 @@ def run(task):
         return results
 
 
-def main():
-    patch=Path('patches/mix45.raw').read_bytes();groups={}
+def main(name='mix45'):
+    digest={
+        'mix45':'245834c8ab9768d44a1fcc73509756c10b72e3b6ac245b0001bbb6069031976f',
+        'margin56':'397532106eac27ac86793eea4ec1fa4ecd7e3eb93401d459dea37dc3e18398f0',
+    }[name]
+    patch=Path('patches/'+name+'.raw').read_bytes();groups={}
     versions=json.loads(Path('firmware/index.json').read_text());assert len(versions)==22
     for row in versions:
         ota=Path('firmware/'+row['version']+'.bin').read_bytes()
@@ -44,7 +48,7 @@ def main():
         print(hex(key[0]),groups[key],sum(a.size for a in rows))
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp)/'trial';p.write_bytes(tasks[ref][1][1])
-        assert hashlib.sha256(p.read_bytes()).hexdigest()=='245834c8ab9768d44a1fcc73509756c10b72e3b6ac245b0001bbb6069031976f'
+        assert hashlib.sha256(p.read_bytes()).hexdigest()==digest
         for j,rows in enumerate(results[ref]):
             events=replay(stock,rows);assert events==replay(p,rows)
             counts=Counter((next(g for i,k,_,_,_,g in labels if i<=tick<k),payload[0]) for tick,_,payload in events)
