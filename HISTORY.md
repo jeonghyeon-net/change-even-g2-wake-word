@@ -94,6 +94,6 @@
 
 ## 9. 파일 생성과 실기 적용을 구분한다
 
-[전체 OTA 빌더](prepare_ota.py)는 순정과 변경본을 고정한 `g2flash` 검사기로 확인하고 구성 요소 중 코덱만 다른지, 원래 코덱을 넣으면 순정 OTA가 그대로 돌아오는지 검증한다. 등록 22종에서 이 절차를 통과했다. [공개 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1)는 2.3.0.24용 한 개다. [연결 점검](INSTALL.md)은 버전을 자동으로 읽거나 펌웨어를 쓰지 않는다.
+[전체 OTA 빌더](prepare_ota.py)는 순정과 변경본을 고정한 `g2flash` 검사기로 확인하고 구성 요소 중 코덱만 다른지, 원래 코덱을 넣으면 순정 OTA가 그대로 돌아오는지 검증한다. 등록 22종에서 이 절차를 통과했다. [공개 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1)는 2.3.0.24용 한 개다. [연결 점검](INSTALL.md)의 `preflight.py`는 버전을 자동으로 읽거나 펌웨어를 쓰지 않는다. 별도 [`read_device_version.py`](read_device_version.py)는 BLE 설정 상태 요청으로 양쪽 버전만 읽으며, 실측 2.5.1.12와 2.5.1.12 키트 빌드·케이스 상태는 [실기 확인 기록](DEVICE.md)에 있다.
 
 **다음에 필요한 증거**는 실제 사람의 독립 녹음과 장시간 일상음, 실기 마이크 전처리·절전·전력, 동일 버전 코덱 교체 여부와 장애 시 복구, 실제 코덱 통신과 본체의 듣기 표시다. 순정 배포본은 기기 백업이 아니며 OTA 전송 성공도 코덱 적용 증거가 아니다. ID 100을 재사용한 것만으로 외부 AI가 연결되지는 않는다.

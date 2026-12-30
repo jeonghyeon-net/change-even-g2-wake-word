@@ -14,13 +14,15 @@ Even Realities G2의 GX8002B 코덱에서 기존 Hey Even / Hi Even 대신 한�
 |다른 호출어로 바꾸거나 오호출을 줄이려면?|[학습·평가 절차](TRAINING.md) — 이름만 바꾸는 기능은 없다.|
 |새 순정 OTA가 나왔거나 모델 위치가 달라졌다면?|[버전 갱신과 호환성 판단](UPDATES.md)|
 |ZIP 파일의 용도와 연결 확인 방법은?|[설치 전 점검](INSTALL.md) — `restore.py`는 기기 복구 도구가 아니다.|
+|내 G2 펌웨어가 2.5.1.12인지, 케이스가 양쪽을 감지하는지?|[실기 확인 기록](DEVICE.md) — 읽기 전용 BLE 버전·케이스 1.2.57 상태. 펌웨어 쓰기 없음.|
+|다른 사람들의 G2 커스텀 펌웨어 실기 설치는 어디까지?|[커스텀 펌웨어 실기 사례 조사](FIELD_RESEARCH.md) — 성공·실패·미검증 사례 구분.|
 |기존 결과를 직접 대조하려면?|[통합 실험](ROUND63.md) · [초기 분석 정정](RESEARCH.md) · [버전별 원본 해시](firmware/index.json)|
 
 아래 빌드는 **둘 중 목적에 맞는 하나**를 고른다. 둘 다 순정에서 출발하며 별도의 재학습이나 안경 연결이 필요 없다. `python -O`는 사용하지 않는다.
 
 ### 전체 OTA 준비 (실기 미검증)
 
-[설치 전 점검](INSTALL.md) · [2.3.0.24 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1). 기기와 다른 버전의 패키지를 사용하지 않는다. 새 키트를 생성하려면 고정한 g2flash 소스와 정확한 순정 버전을 지정한다. 기존 ZIP은 덮어쓰지 않는다.
+[설치 전 점검](INSTALL.md) · [2.3.0.24 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1). 기기와 다른 버전의 패키지를 사용하지 않는다. 현재 확인된 기기와 같은 **2.5.1.12용 키트는 로컬에서만 빌드·해시 검증했고 설치하지 않았다**([실기 확인 기록](DEVICE.md)). 새 키트를 생성하려면 고정한 g2flash 소스와 정확한 순정 버전을 지정한다. 기존 ZIP은 덮어쓰지 않는다.
 
 ```sh
 git clone https://github.com/jimrandomh/g2flash.git

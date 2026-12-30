@@ -24,6 +24,23 @@ python preflight.py 2.3.0.24 --check 'LEFT_ADDRESS' 'RIGHT_ADDRESS'
 
 점검기는 파일 해시, 광고 이름의 좌우 표시, BLE 서비스와 특성 UUID를 확인한다. 기기 버전, 동일한 안경 한 쌍인지, 쓰기 권한, 코덱 교체 가능 여부는 판정하지 않는다. 주소를 공개하지 않는다.
 
+## 읽기 전용 버전·케이스 상태 확인 (선택)
+
+`preflight.py`는 기기 버전을 읽지 않으므로, 저장소 루트의 별도 도구로 확인한다. 둘 다 **펌웨어 쓰기, OTA 전송, 안경 리셋을 하지 않는다.** 자세한 실측 결과와 한계는 [실기 확인 기록](DEVICE.md)에 있다.
+
+```sh
+# BLE 버전 읽기: 기본으로 오른쪽/마스터 안경을 고른다. 주소는 출력하지 않는다.
+python -m pip install bleak
+python read_device_version.py --scan-only
+python read_device_version.py
+
+# 케이스 USB 콘솔의 버전(DEA0)·거치/전원 상태(DEA3) 읽기
+python -m pip install pyserial
+python read_case_status.py --port /dev/cu.usbserial-XXXX
+```
+
+`read_device_version.py`는 연결 핸드셰이크와 설정 상태 요청만 보낸다. `read_case_status.py`는 `DEA0`/`DEA3`만 읽고 `DEB0`이나 쓰기 명령을 보내지 않으며, 콘솔을 열 때 케이스만 재시작될 수 있다. 키트 ZIP에는 이 두 도구가 포함되지 않는다.
+
 ## 전송 도구 준비
 
 ```sh
