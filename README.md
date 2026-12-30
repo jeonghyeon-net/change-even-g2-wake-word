@@ -16,13 +16,22 @@ Even Realities G2의 GX8002B 코덱에서 기존 Hey Even / Hi Even 대신 한�
 |ZIP 파일의 용도와 연결 확인 방법은?|[설치 전 점검](INSTALL.md) — `restore.py`는 기기 복구 도구가 아니다.|
 |내 G2 펌웨어가 2.5.1.12인지, 케이스가 양쪽을 감지하는지?|[실기 확인 기록](DEVICE.md) — 읽기 전용 BLE 버전·케이스 1.2.57 상태. 펌웨어 쓰기 없음.|
 |다른 사람들의 G2 커스텀 펌웨어 실기 설치는 어디까지?|[커스텀 펌웨어 실기 사례 조사](FIELD_RESEARCH.md) — 성공·실패·미검증 사례 구분.|
+|기기는 왜 벽돌이 나고, 우리 2.5.1.12에서 무엇이 가능한가?|[벽돌 분석](BRICK_ANALYSIS.md) — 공개 사례·코드 위험·복구 한계.|
+|지금 설치해도 되나? 무엇을 먼저 확인하나?|[안전 준비 런북](SAFETY_RUNBOOK.md) — **현재 NO-GO**, 명시적 위험 수용 전까지 펌웨어 쓰기 금지.|
 |기존 결과를 직접 대조하려면?|[통합 실험](ROUND63.md) · [초기 분석 정정](RESEARCH.md) · [버전별 원본 해시](firmware/index.json)|
 
 아래 빌드는 **둘 중 목적에 맞는 하나**를 고른다. 둘 다 순정에서 출발하며 별도의 재학습이나 안경 연결이 필요 없다. `python -O`는 사용하지 않는다.
 
 ### 전체 OTA 준비 (실기 미검증)
 
-[설치 전 점검](INSTALL.md) · [2.3.0.24 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1). 기기와 다른 버전의 패키지를 사용하지 않는다. 현재 확인된 기기와 같은 **2.5.1.12용 키트는 로컬에서만 빌드·해시 검증했고 설치하지 않았다**([실기 확인 기록](DEVICE.md)). 새 키트를 생성하려면 고정한 g2flash 소스와 정확한 순정 버전을 지정한다. 기존 ZIP은 덮어쓰지 않는다.
+[설치 전 점검](INSTALL.md) · [2.3.0.24 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1). 기기와 다른 버전의 패키지를 사용하지 않는다. 현재 확인된 기기와 같은 **2.5.1.12용 키트는 로컬에서만 빌드·오프라인 검증했고 설치하지 않았다**([실기 확인 기록](DEVICE.md)). 이 키트는 **NO-GO**다. 코덱 패키지 버전이 순정과 같은 `0.0.2.6`이라 DFU가 생략될 수 있고, 6개 전체 OTA가 부트로더까지 전송하며, 2.5.1.12 사망 렌즈 복구 경로가 검증되지 않았다. 새 키트를 생성하려면 고정한 g2flash 소스와 정확한 순정 버전을 지정한다. 기존 ZIP은 덮어쓰지 않는다.
+
+```sh
+python3 verify_kit.py /path/to/G2-goraeya-2.5.1.12-lab 2.5.1.12 --ready
+# 현재는 알려진 차단 사유가 있어 종료 코드 2 (NO-GO)
+```
+
+**기본 6-component `g2flash` OTA를 그대로 보내지 않는다.** [벽돌 분석](BRICK_ANALYSIS.md)과 [안전 런북](SAFETY_RUNBOOK.md)을 먼저 읽는다.
 
 ```sh
 git clone https://github.com/jimrandomh/g2flash.git

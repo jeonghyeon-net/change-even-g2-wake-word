@@ -10,7 +10,7 @@
   - `Faceclaw`는 stock 2.4.1.4까지를 validated로 두고, 2.5.1.12는 `newer-stock-unvalidated`로 분류한다.
   - `SybilSight`의 현재 230.87은 `hardwareValidated: false`다.
   - `g2-thai`만 2.5.1.12 오른쪽 렌즈의 전송/FINISH 성공을 기록했지만, 렌더링·양쪽 설치는 pending이고 direct BLE가 아닌 Case-USB 경로다.
-- **복구의 한계**: Case-USB는 살아 있는(running) 안경 렌즈의 재설치/복구에는 쓰이지만, 메인 앱이 죽은 렌즈를 되살리는 도구가 아니다. `g2-bootloader-patch`는 부트로더 수준 경로를 시도했으나 실제 왼쪽 렌즈 무응답(브릭) 보고가 있다.
+- **복구의 한계**: Case-USB는 살아 있는(running) 안경 렌즈의 재설치/복구에는 쓰이지만, 메인 앱이 죽은 렌즈를 되살리는 도구가 아니다. `g2-bootloader-patch`는 부트로더 수준 경로를 시도했으나 실제 왼쪽 렌즈 무응답(브릭) 보고가 있고, `evenRealities-openCFW`는 **stock bootloader를 그대로 둔 main-only 커스텀 이미지**로 개발용 양쪽 렌즈가 부팅 불가가 된 기록을 남겼다.
 - `g2flash`의 wakeword 기능은 기존 “hey Even”을 가로채 휴대폰 쪽 STT/AI 파이프라인으로 보내는 것이며, 호출 문구 자체를 ‘고래야’로 바꾸는 것이 아니다.
 
 ## A. 실기 설치·사용이 확인된 사례
@@ -65,9 +65,13 @@
 - **`g2flash` 이슈 #12 (2026-12-26)**: 로컬에서 수정한 앱과 Faceclaw **revision 46 patch set**을 사용한 실기에서 오른쪽 렌즈가 중첩 애니메이션 중 응답을 멈추는 현상이 5/5 보고됐다. 오너는 firmware stack overflow로 확인하고 revision 47(`4bfd9f0`)에서 수정했지만, 당시 수정본은 CPU 에뮬레이터에서만 검증됐다고 밝혔다. stock Faceclaw에서 재현된 사례는 아니라는 점이 중요하다. <https://github.com/jimrandomh/g2flash/issues/12>
 - **`Faceclaw` 이슈 #1**: Pixel 9 Pro/Android 17에서 flash 중 한쪽만 연결되는 문제, 공식 앱과 BLE 연결 경합, `expected 5 components, found 6` 오류가 보고·수정됐다. <https://github.com/jimrandomh/faceclaw/issues/1>
 - **`SybilSight` 실패 기록**: 위 A2의 attempt 1~5, 7, 8, 왼쪽 FINISH 거부, Chromium 테스트 왼쪽 실패, 2026-07-25 왼쪽 롤백 실패 등. postflight 버전이 stock/CFW 모두 같아 해시 출처 없이는 설치 성공을 증명할 수 없다는 점도 명시된다.
+- **`evenRealities-openCFW` 개발용 양쪽 렌즈 벽돌 (2026-10-31·11-01)**: stock 2.2.6.10으로 내린 hardware 5 개발용 페어에 main-only 커스텀 이미지(`opencfw-main-1031.evenota`, 이후 RAM 수정본)를 BLE로 설치했다. 양쪽 모두 6/6 구성 요소·0 resend로 전송은 깨끗하게 끝났지만 재부팅 뒤 advertising·case 응답·battery telemetry가 모두 사라졌다. stock bootloader는 남아 있었으나 app-dead 상태에서 BLE/Case-USB로 이미지를 넣을 수 없었고, 밀봉된 temple이라 SWD도 불가능해 **복구되지 않았다**. 원인은 미확정이며, RAM 초기화·GPIO15/EM9305·littlefs 이력 등이 가설로 남아 있다. 프로젝트 문서는 “Do not flash the primary pair”라고 경고한다. <https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/g2/docs/hardware-test-plan.md> · <https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/g2/docs/reference/boot-hang-diagnosis.md>
 - **`g2-bootloader-patch` (drdaeman)**: stock **2.3.2.14** bootloader와 Case 1.2.57을 대상으로 UART2 RAM loader/Case-USB 브리지를 추가하는 프로젝트. 작성자는 자기 하드웨어에서 테스트했다고 하나 “완전한 application 교체는 하드웨어 미검증”이며 brick 위험을 경고한다.
-  - 이슈 #1(2026-11-10): 패치 부트로더 `1d22097`(2.3.2.14 기반, CRC `63cd8dda`) 사용 후 왼쪽 렌즈가 case reset 뒤 HELO 무응답. 오른쪽은 정상, 왼쪽 배터리 3.6V, 재전원도 실패. 오너가 “sorry about the bricked temple”이라며 littlefs `/boot_count`/NOR 문제 가능성과 보호 패치를 언급했다.
-  - 이슈 #2(2026-12-05): 또 다른 왼쪽 렌즈 HELO 무응답. 오너는 NOR/브릭을 언급하고 UART 프로브가 필요하다고 했다. 케이스가 UART 모드일 때 전원을 전환하므로 through-case 복구가 어려운 점도 논의됐다. <https://github.com/drdaeman/g2-bootloader-patch/issues/1> · <https://github.com/drdaeman/g2-bootloader-patch/issues/2>
+  - 이슈 #1(2026-11-10): 패치 부트로더 `1d22097`(2.3.2.14 기반, CRC `63cd8dda`) 사용 후 왼쪽 렌즈가 case reset 뒤 HELO 무응답. 오른쪽은 정상, 왼쪽 배터리 3.6V, 재전원도 실패. 오너가 “sorry about the bricked temple”이라며 littlefs `/boot_count`/NOR 문제 가능성과 보호 패치를 언급했다. 커밋 `42e27e9`가 NOR/littlefs 초기화를 UART2 복구 프로브 뒤로 미뤘다.
+  - 이슈 #2(2026-12-05): 또 다른 왼쪽 렌즈 HELO 무응답. **NOR/littlefs 지연 패치가 들어간 최신 빌드에서도 발생**해 `/boot_count` 가설만으로 설명되지 않는다. 오너는 원인을 특정하지 못했고 UART/전원 프로브가 필요하다고 밝혔다. 케이스가 UART 모드일 때 전원을 전환하므로 through-case 복구가 어려운 점도 논의됐다. <https://github.com/drdaeman/g2-bootloader-patch/issues/1> · <https://github.com/drdaeman/g2-bootloader-patch/issues/2>
+- **`SybilSight-webflasher` 원래 페어의 오른쪽 렌즈 무응답**: 중단된 업데이트 이후 오른쪽 렌즈가 stock version/status 질의와 BLE advertising에 모두 조용해졌다. 왼쪽은 응답했다. 프로젝트는 23가지 복구 메커니즘(running-app OTA receiver `0x52..0x55`, case reset 뒤 Ambiq SBL HELLO, YHM hold, SRAM relay 등)을 시험했으나 **firmware byte 전송에 이르지 못했고 복구되지 않았다.** 실패 당시 설치된 bootloader/version 원인은 미확정이다. <https://github.com/AM-Guru/SybilSight-webflasher/blob/main/docs/g2-wired-recovery-goal.md>
+- **`g2flash` 이슈 #12 후속**: 이슈 #12의 오른쪽 렌즈 응답 정지는 watchdog reset/reconnect로 **일시 회복**됐고, 오너는 Faceclaw rev46의 중첩 display-list 스택 오버플로가 원인이었다고 확인했다. rev47 수정은 CPU 에뮬레이터에서만 검증됐다. 영구 벽돌 사례가 아니다. <https://github.com/jimrandomh/g2flash/issues/12>
+- **`Commute773/g2-kit-unofficial` `dev_config` 사고**: 초기 역공학 중 `sid=0x80` 아래 알 수 없는 developer field를 쓴 뒤 페어가 “non-terminally bricked”됐고, **power-cycle + re-pair**로 회복됐다. 영구 벽돌은 아니지만 stock 필드 밖 쓰기가 위험하다는 사례다. <https://github.com/Commute773/g2-kit-unofficial/blob/main/ble/docs/gotchas.md>
 - **`AM-Guru/evenRealities-webflasher` 이슈 #1**: 새로 산 미개봉 G2의 왼쪽 렌즈가 처음부터 BLE/디스플레이/터치가 모두 무응답이고 케이스는 감지하지만 배터리/전압 정보가 없다는 보고. 여러 리셋·USB 복구도 실패했고 댓글은 없었다. 하드웨어 불량 가능성도 있는 사례이므로 커스텀 펌웨어 브릭으로 단정할 수 없다. <https://github.com/AM-Guru/evenRealities-webflasher/issues/1>
 - **Case-USB 복구의 구조적 한계**: WebFlasher는 **dead-temple recovery가 아님**을 명시한다. stock case에는 무응답 temple의 Apollo firmware를 쓰는 USB 명령이 없고, G2 Apollo510B는 single in-place application으로 A/B rollback/last-known-good slot이 발견되지 않았다. bootloader를 쓰는 도중 전원이 끊기면 정상 응답처럼 보여도 유일한 Even bootloader를 잃을 수 있다. running-temple용 volatile Case-USB bridge는 하드웨어 검증됐지만, 케이스 write/bank activation 경로는 연구 기반/실험적이며 해당 저장소가 희생 하드웨어로 물리 검증했다고 주장하지 않는다. <https://github.com/AM-Guru/evenRealities-webflasher>
 
@@ -77,7 +81,7 @@
 - **`g2-thai` 2.5.1.12 렌더링·양쪽 설치**: 오른쪽 전송/FINISH만 확인, 렌더링과 양쪽 설치 pending.
 - **`Faceclaw`의 2.5.1.12 지원**: `newer-stock-unvalidated`. 공개 검증은 2.4.1.4까지.
 - **`g2flash` 이슈 #9**(2.4.0.24 리베이스 요청), **PR #4**(2.2.10.10 리베이스)는 실기 검증 결과가 확인되지 않았다.
-- **`evenRealities-openCFW`**: G2 `s200_v2.2.6.10` 기준 역공학/재구성 프로젝트. README는 pseudocode coverage/source completeness/byte equality가 아직 완료되지 않았고 G2/R1용 완전한 firmware replacement가 없다고 명시한다. 공개 릴리스·실기 설치 사례 없음. <https://github.com/kalanihelekunihi/evenRealities-openCFW>
+- **`evenRealities-openCFW`**: G2 `s200_v2.2.6.10` 기준 역공학/재구성 프로젝트. README는 pseudocode coverage/source completeness/byte equality가 아직 완료되지 않았고 G2/R1용 완전한 firmware replacement가 없다고 명시한다. 공개 릴리스는 확인되지 않았지만, 개발용 페어에 main-only 이미지를 시험하는 과정에서 **양쪽 렌즈가 복구 불가 상태가 된 실기 기록은 있다** (위 B). <https://github.com/kalanihelekunihi/evenRealities-openCFW>
 - **`jimrandomh/g2fast`**: 저장소가 비어 있다. 코드·릴리스·실기 근거 없음. <https://github.com/jimrandomh/g2fast>
 - **이 저장소의 ‘고래야’ 실험 OTA**: 오프라인 빌드·해시 검증만 했고 실물 설치·복구는 검증하지 않았다. 공개 설치 보고도 찾지 못했다. <https://github.com/jeonghyeon-net/change-even-g2-wake-word>
 
@@ -99,6 +103,7 @@
 |`SybilSight`|최신 230.87 `hardwareValidated: false`, 실기 성공은 2.2.6.10 기반 이전 CFW|플래시 근거 없음|
 |`g2-thai`|2.5.1.12 오른쪽 전송/FINISH 성공, 렌더링·양쪽 pending|Case-USB·한쪽 전송까지만 검증|
 |`g2-bootloader-patch`|대상은 2.3.2.14 부트로더, 실기 브릭 보고 존재|2.5.1.12에 적용할 근거 없음|
+|`evenRealities-openCFW`|2.2.6.10 기반 dev 페어에 main-only 시험 이미지 설치 후 양쪽 app-dead|복구 불가 사례. 2.5.1.12에 적용할 근거 없음|
 
 현재 공개 소스 기준으로 2.5.1.12 양쪽 안경에 끝까지 검증된 커스텀 펌웨어 설치 경로는 없다. 실기 확인은 [`DEVICE.md`](DEVICE.md)처럼 **읽기 전용 버전·케이스 상태 확인**에 머무르고, 플래시는 명시적 위험 수용과 복구 경로 확인 없이는 하지 않는다.
 
