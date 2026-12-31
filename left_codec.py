@@ -9,6 +9,7 @@ import re
 import stat
 import subprocess
 import sys
+from contextlib import asynccontextmanager
 from hashlib import sha256
 from pathlib import Path
 from types import ModuleType
@@ -18,6 +19,7 @@ from prepare_ota import FLASHER, KEY, ROOT, evenota
 STOCK = '1d839251ef2e765e5a67c6316e7154860a2c60978ef3fa3710488d1a2c5ba5ce'
 LAB = 'f5d6ccc5486c13a5b263e9edd0c7f8f26ab84ba8a25d1d2b3a1efc9a9739ef6f'
 CODEC = 'f5a10af03cf3490caa130d33f0e00c2577350db9cbdaef8f45e481248e2a066c'
+HEADER = '02b54a801044305251f4da283e6ddac5c00e51b88b52e68e3d75fbac883e4061'
 NUS = tuple(f'6e40000{i}-b5a3-f393-e0a9-e50e24dcca9e' for i in (1, 2, 3))
 LOCK = '/tmp/even-left-recovery.lock'
 
@@ -38,11 +40,15 @@ def prepare(stock, lab, source):
     [seg] = [s for s in evenota.validate(lab) if s.name == KEY]
     header = lab[seg.offset:seg.payload_offset]
     payload = seg.payload(lab)
-    require(len(header) == 128 and sha256(payload).hexdigest() == CODEC, 'codec digest')
+    check_codec(header, payload)
     g = ModuleType('offline_g2flash')
     g.__file__ = 'g2flash.py'
     exec(compile(source, g.__file__, 'exec'), vars(g))
     return g, header, payload
+
+
+def check_codec(header, payload):
+    require(sha256(header).hexdigest() == HEADER and sha256(payload).hexdigest() == CODEC, 'codec digest')
 
 
 def check_target(dev, local_name, left, side, connected, prop):
@@ -55,14 +61,26 @@ def check_target(dev, local_name, left, side, connected, prop):
     require(prop('Connected') == ('b true' if connected else 'b false'), 'connection state')
 
 
-def check_versions(info):
+def check_versions(info, *, send=False):
     require(info, 'no AT^INFO bytes')
     versions = re.findall(rb'(?i)\b(Software|Codec)\b[^0-9\r\n]{0,24}(\d+(?:\.\d+){3})(?![.\w])',
                           bytes(info).replace(b'\0', b''))
     parsed = sorted((k.lower(), v) for k, v in versions)
     require((b'codec', b'0.0.0.0') not in parsed, 'codec 0.0.0.0')
     require([k for k, _ in parsed] == [b'codec', b'software'], 'unrecognized AT^INFO versions')
-    require([v for _, v in parsed] == [b'0.0.2.6', b'2.5.1.12'], 'unexpected versions')
+    codec, software = (v for _, v in parsed)
+    require(software == b'2.5.1.12' and codec in (b'0.0.2.6', b'0.0.2.7'), 'unexpected versions')
+    require(not send or codec == b'0.0.2.6', 'stock codec required before transfer')
+    return codec.decode('ascii')
+
+
+def data_capacity(path):
+    value = subprocess.check_output(['busctl', '--system', 'get-property', 'org.bluez', path,
+                                     'org.bluez.GattCharacteristic1', 'MTU'], text=True,
+                                    timeout=2, stderr=subprocess.DEVNULL).strip()
+    mtu = re.fullmatch(r'q ([0-9]{2,3})', value)
+    require(mtu and 23 <= int(mtu[1]) <= 517, 'invalid DATA MTU')
+    return int(mtu[1]) - 3
 
 
 def check_ack(note, channel, seq, sid, expected):
@@ -79,15 +97,17 @@ class Session:
         self.client = client
         self.write = write
         self.notes = asyncio.Queue()
+        self.lost = False
 
     def notify(self, char, data):
         self.notes.put_nowait((char.uuid, bytes(data)))
 
     def disconnected(self, _):
+        self.lost = True
         self.notes.put_nowait(None)
 
     def clean(self):
-        require(self.client.is_connected, 'disconnected')
+        require(not self.lost and self.client.is_connected, 'disconnected')
         require(self.notes.empty(), 'unsolicited or duplicate notification')
 
     async def exchange(self, channel, frames, sid, expected):
@@ -104,6 +124,7 @@ class Session:
 
     async def transfer(self, g, header, payload):
         for channel in (g.DATA, g.CTRL):
+            self.clean()
             await self.client.start_notify(channel[2], self.notify)
         await asyncio.sleep(2.5)
         g._reset_seq()
@@ -120,16 +141,62 @@ class Session:
             group = g.ctrl_frames(2, seq=seq) + g.data_frames(payload[i:i+4096], seq=seq)
             print('codec block', i//4096+1, flush=True)
             await self.exchange(g.DATA, group, 0xc1, b'\x02\0')
-        print('END', flush=True)
-        await self.exchange(g.DATA, g.ctrl_frames(3), 0xc0, b'\x03\x08')
+        print('END attempt', flush=True)
+        try:
+            await self.exchange(g.DATA, g.ctrl_frames(3), 0xc0, b'\x03\x08')
+        except (Exception, asyncio.CancelledError):
+            print('END unconfirmed; do not retry', flush=True)
+            raise
         print('codec END 8; activation not verified', flush=True)
         await asyncio.sleep(3)
         self.clean()
 
 
+@asynccontextmanager
+async def connection(client_type, found, guard):
+    session = None
+
+    def disconnected(client):
+        if session is None:
+            print('link lost during connection setup', flush=True)
+        else:
+            session.disconnected(client)
+
+    guard(False)
+    client = client_type(found, timeout=20, disconnected_callback=disconnected)
+    writes = {}
+
+    async def write(uuid, frame):
+        from dbus_fast import Message, MessageType, Variant
+        session.clean()
+        # Bleak 3.1 retries WriteValue on InProgress. Issue just one call instead.
+        reply = await client._backend._bus.call(Message(
+            destination='org.bluez', path=writes[uuid], interface='org.bluez.GattCharacteristic1',
+            member='WriteValue', signature='aya{sv}', body=[frame, {'type': Variant('s', 'command')}]))
+        require(reply.message_type == MessageType.METHOD_RETURN, 'WriteValue failed')
+
+    try:
+        async with client:
+            session = Session(client, write)
+            session.clean()
+            guard(True)
+            yield session, writes
+            session.clean()
+            print('local disconnect requested', flush=True)
+    finally:
+        pending = sys.exception()
+        try:
+            guard(False)
+        except Exception:
+            print('BlueZ left disconnect unverified', flush=True)
+            if pending is None:
+                raise
+        else:
+            print('BlueZ left disconnected', flush=True)
+
+
 async def run(left, prepared, send):
     from bleak import BleakClient, BleakScanner
-    from dbus_fast import Message, MessageType, Variant
 
     require(re.fullmatch(r'(?:[A-F0-9]{2}:){5}[A-F0-9]{2}', left), 'left address required on stdin')
     found = await BleakScanner.find_device_by_filter(
@@ -144,20 +211,8 @@ async def run(left, prepared, send):
                                            stderr=subprocess.DEVNULL).strip()
         check_target(found, found.details['props'].get('Name'), left, 'left', connected, prop)
 
-    guard(False)
-    client = BleakClient(found, timeout=20, disconnected_callback=lambda c: session.disconnected(c))
-    writes = {}
-
-    async def write(uuid, frame):
-        # Bleak 3.1 retries WriteValue on InProgress. Issue just one call instead.
-        reply = await client._backend._bus.call(Message(
-            destination='org.bluez', path=writes[uuid], interface='org.bluez.GattCharacteristic1',
-            member='WriteValue', signature='aya{sv}', body=[frame, {'type': Variant('s', 'command')}]))
-        require(reply.message_type == MessageType.METHOD_RETURN, 'WriteValue failed')
-
-    session = Session(client, write)
-    async with client:
-        guard(True)
+    async with connection(BleakClient, found, guard) as (session, writes):
+        client = session.client
         g, header, payload = prepared
         for svc, rx, tx in (NUS, g.CTRL, g.DATA):
             for uuid, mode in ((rx, 'write-without-response'), (tx, 'notify')):
@@ -171,20 +226,20 @@ async def run(left, prepared, send):
         await asyncio.sleep(1.5)
         require(not info, 'unexpected NUS data')
         session.clean()
-        await write(NUS[1], b'AT^INFO')
+        await session.write(NUS[1], b'AT^INFO')
         await asyncio.sleep(5)
-        await client.stop_notify(NUS[2])
-        check_versions(info)
         session.clean()
-        print('bonded left: software 2.5.1.12, codec 0.0.2.6', flush=True)
-        capacity = client.services.get_characteristic(g.DATA[1]).max_write_without_response_size
+        await client.stop_notify(NUS[2])
+        codec = check_versions(info, send=send)
+        session.clean()
+        print('bonded left: software 2.5.1.12, codec', codec, flush=True)
+        capacity = data_capacity(writes[g.DATA[1]])
         print('DATA command capacity:', capacity, flush=True)
         require(capacity >= 8 + g.CHUNK, 'DATA command size too small')
         if send:
             guard(True)
+            check_codec(header, payload)
             await session.transfer(g, header, payload)
-    guard(False)
-    print('BlueZ left disconnected', flush=True)
 
 
 def main():

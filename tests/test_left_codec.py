@@ -31,6 +31,8 @@ class Guards(unittest.TestCase):
                     lc.prepare(a, b, source)
             _, header, payload = lc.prepare(stock, lab, source)
             self.assertEqual(header + payload, lab[176:330188])
+            with self.assertRaisesRegex(lc.Stop, 'codec digest'):
+                lc.check_codec(header[::-1], payload)
             with patch.object(lc, 'CODEC', ''):
                 with self.assertRaisesRegex(lc.Stop, 'codec digest'):
                     lc.prepare(stock, lab, source)
@@ -60,10 +62,27 @@ class Guards(unittest.TestCase):
 
     def test_versions(self):
         info = b'Software version: [2.5.1.12]\r\nCodec version: [0.0.2.6]'
-        lc.check_versions(info)
+        self.assertEqual(lc.check_versions(info, send=True), '0.0.2.6')
+        updated = info.replace(b'2.6', b'2.7')
+        self.assertEqual(lc.check_versions(updated), '0.0.2.7')
+        with self.assertRaisesRegex(lc.Stop, 'stock codec required'):
+            lc.check_versions(updated, send=True)
         for bad in (b'', info*2, info.replace(b'2.6', b'0.0'), info.replace(b'12', b'11'), info[:-3]):
             with self.assertRaises(lc.Stop):
                 lc.check_versions(bad)
+
+    def test_live_capacity(self):
+        with patch.object(lc.subprocess, 'check_output') as query:
+            for mtu in (242, 243, 247):
+                query.return_value = f'q {mtu}\n'
+                self.assertEqual(lc.data_capacity('/data'), mtu-3)
+            for bad in ('q 22', 'q 518', 's 247', 'q ２４７', '', 'q 247 invalid'):
+                query.return_value = bad
+                with self.assertRaises(lc.Stop):
+                    lc.data_capacity('/data')
+            query.side_effect = TimeoutError
+            with self.assertRaises(TimeoutError):
+                lc.data_capacity('/data')
 
     def test_ack(self):
         for seq, sid, body in ((1, 192, b'\0\0'), (3, 193, b'\2\0'), (84, 192, b'\3\x08'),
@@ -85,6 +104,28 @@ class Guards(unittest.TestCase):
 
 
 class Transfer(unittest.IsolatedAsyncioTestCase):
+    async def test_connection_lifecycle(self):
+        class Client:
+            def __init__(self, found, timeout, disconnected_callback):
+                self.disconnect = disconnected_callback
+
+            async def __aenter__(self):
+                self.disconnect(self)
+                self.is_connected = True
+                return self
+
+            async def __aexit__(self, *args):
+                self.is_connected = False
+
+        guards = []
+        with redirect_stdout(StringIO()), self.assertRaisesRegex(lc.Stop, 'disconnected'):
+            async with lc.connection(Client, None, guards.append) as (session, writes):
+                session.clean()
+                session.client.disconnect(session.client)
+                self.assertIsNone(session.notes.get_nowait())
+                session.clean()
+        self.assertEqual(guards, [False, True, False])
+
     @classmethod
     def setUpClass(cls):
         cls.g = SimpleNamespace(DATA=('data', 'tx', 'rx'), CTRL=('ctrl', 'ctx', 'crx'),
@@ -116,6 +157,8 @@ class Transfer(unittest.IsolatedAsyncioTestCase):
             if n == 6 and fault == 'timeout':
                 session.notes.get = AsyncMock(side_effect=TimeoutError)
                 return
+            if n == 7 and fault == 'end':
+                raise OSError
             op = frame[2]-1
             status = 8 if op == 3 else 0
             if n == 6 and fault == 'nak':
@@ -126,7 +169,8 @@ class Transfer(unittest.IsolatedAsyncioTestCase):
                 session.notes.put_nowait(('rx', ack))
 
         session = lc.Session(client, write)
-        with patch.object(asyncio, 'sleep', new_callable=AsyncMock), redirect_stdout(StringIO()):
+        self.output = StringIO()
+        with patch.object(asyncio, 'sleep', new_callable=AsyncMock), redirect_stdout(self.output):
             await session.transfer(self.g, b'header', b'payload')
 
     async def test_one_pass(self):
@@ -137,11 +181,12 @@ class Transfer(unittest.IsolatedAsyncioTestCase):
 
     async def test_stop(self):
         for fault, count in [('begin', 2), ('early', 4), ('write', 5), ('nak', 6), ('duplicate', 6),
-                             ('disconnect', 6), ('timeout', 6)]:
+                             ('disconnect', 6), ('timeout', 6), ('end', 7)]:
             with self.subTest(fault=fault):
                 with self.assertRaises((lc.Stop, TimeoutError, OSError)):
                     await self.simulate(fault)
                 self.assertEqual(len(self.writes), count)
+                self.assertEqual('END unconfirmed' in self.output.getvalue(), fault == 'end')
 
     @unittest.skipUnless(os.environ.get('G2_TEST_FLASHER'), 'optional pinned g2flash.py')
     async def test_real_frames(self):
