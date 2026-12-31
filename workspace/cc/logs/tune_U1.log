@@ -1,0 +1,7 @@
+train windows 419160 bags 1460
+  step 250 user_ho 31/105 syn_ho 199/359 | neg>thr real 1766/118960 syn 1901/53619 | out1 max|d| 0.966
+  step 500 user_ho 70/105 syn_ho 311/359 | neg>thr real 11927/118960 syn 6051/53619 | out1 max|d| 0.967
+  step 750 user_ho 0/105 syn_ho 16/359 | neg>thr real 0/118960 syn 10/53619 | out1 max|d| 0.961
+  step 1000 user_ho 11/105 syn_ho 72/359 | neg>thr real 123/118960 syn 203/53619 | out1 max|d| 0.971
+  step 1250 user_ho 31/105 syn_ho 193/359 | neg>thr real 75/118960 syn 285/53619 | out1 max|d| 0.971
+  step 1500 user_ho 0/105 syn_ho 41/359 | neg>thr real 0/118960 syn 13/53619 | out1 max|d| 0.977

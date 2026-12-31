@@ -1,0 +1,11 @@
+train windows 419160 bags 1461
+  step 250 tgt 0.0002 b0 -3.51 user_ho 0/105 syn_ho 19/359 | neg>thr real 4/118960 syn 12/53619 | out1 max|d| 0.904
+  step 250 tgt 5e-05 b0 -3.62 user_ho 0/105 syn_ho 5/359 | neg>thr real 1/118960 syn 1/53619 | out1 max|d| 0.904
+  step 500 tgt 0.0002 b0 -2.80 user_ho 8/105 syn_ho 64/359 | neg>thr real 3/118960 syn 85/53619 | out1 max|d| 0.754
+  step 500 tgt 5e-05 b0 -3.06 user_ho 1/105 syn_ho 26/359 | neg>thr real 0/118960 syn 22/53619 | out1 max|d| 0.754
+  step 750 tgt 0.0002 b0 -2.96 user_ho 18/105 syn_ho 60/359 | neg>thr real 0/118960 syn 36/53619 | out1 max|d| 0.934
+  step 750 tgt 5e-05 b0 -3.28 user_ho 13/105 syn_ho 39/359 | neg>thr real 0/118960 syn 12/53619 | out1 max|d| 0.934
+  step 1000 tgt 0.0002 b0 -3.13 user_ho 20/105 syn_ho 94/359 | neg>thr real 2/118960 syn 52/53619 | out1 max|d| 0.897
+  step 1000 tgt 5e-05 b0 -3.47 user_ho 16/105 syn_ho 79/359 | neg>thr real 0/118960 syn 28/53619 | out1 max|d| 0.897
+  step 1250 tgt 0.0002 b0 -1.88 user_ho 28/105 syn_ho 130/359 | neg>thr real 1/118960 syn 55/53619 | out1 max|d| 0.922
+  step 1250 tgt 5e-05 b0 -2.42 user_ho 19/105 syn_ho 93/359 | neg>thr real 0/118960 syn 29/53619 | out1 max|d| 0.922

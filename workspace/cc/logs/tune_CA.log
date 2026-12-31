@@ -1,0 +1,17 @@
+train windows 598800 bags 2077
+  step 250 tgt 0.0002 b0 -4.30 user_ho 62/93 syn_ho 186/359 | neg>thr real 6/119760 syn 66/54098 | out1 max|d| 0.701
+  step 250 tgt 5e-05 b0 -5.04 user_ho 46/93 syn_ho 121/359 | neg>thr real 3/119760 syn 29/54098 | out1 max|d| 0.701
+  step 500 tgt 0.0002 b0 -3.29 user_ho 62/93 syn_ho 185/359 | neg>thr real 8/119760 syn 63/54098 | out1 max|d| 0.646
+  step 500 tgt 5e-05 b0 -4.10 user_ho 47/93 syn_ho 126/359 | neg>thr real 3/119760 syn 30/54098 | out1 max|d| 0.646
+  step 750 tgt 0.0002 b0 -3.24 user_ho 65/93 syn_ho 195/359 | neg>thr real 7/119760 syn 75/54098 | out1 max|d| 0.589
+  step 750 tgt 5e-05 b0 -4.05 user_ho 49/93 syn_ho 134/359 | neg>thr real 1/119760 syn 31/54098 | out1 max|d| 0.589
+  step 1000 tgt 0.0002 b0 -3.08 user_ho 65/93 syn_ho 206/359 | neg>thr real 5/119760 syn 82/54098 | out1 max|d| 0.604
+  step 1000 tgt 5e-05 b0 -3.86 user_ho 52/93 syn_ho 143/359 | neg>thr real 1/119760 syn 34/54098 | out1 max|d| 0.604
+  step 1250 tgt 0.0002 b0 -3.35 user_ho 66/93 syn_ho 194/359 | neg>thr real 7/119760 syn 74/54098 | out1 max|d| 0.601
+  step 1250 tgt 5e-05 b0 -4.13 user_ho 51/93 syn_ho 134/359 | neg>thr real 1/119760 syn 33/54098 | out1 max|d| 0.601
+  step 1500 tgt 0.0002 b0 -3.49 user_ho 66/93 syn_ho 191/359 | neg>thr real 7/119760 syn 67/54098 | out1 max|d| 0.595
+  step 1500 tgt 5e-05 b0 -4.23 user_ho 53/93 syn_ho 133/359 | neg>thr real 2/119760 syn 33/54098 | out1 max|d| 0.595
+CA done 335
+   user_ho keyword 71/93  HeyEven->0 0/0  HiEven->1 0/0  out0 other 3 (near 3)  out1 other 0  per 20 min
+   syn_ho keyword 198/359  HeyEven->0 5/90  HiEven->1 39/79  out0 other 80 (near 52)  out1 other 6  per 48 min
+   real_ho keyword 0/0  HeyEven->0 0/0  HiEven->1 0/0  out0 other 0 (near 0)  out1 other 0  per 80 min

@@ -1,0 +1,51 @@
+step 50 bag<thr 22 512 neg>thr 6786 loss [0.372, 0.693, -0.731, 4.687] |q0| 17.4
+  step 100 held bag>thr 330/359  neg0>thr 30761/53619  out1 |d| 0.0044 max 0.962
+step 100 bag<thr 62 512 neg>thr 4689 loss [1.195, 0.873, -1.492, 1.49] |q0| 16.3
+step 150 bag<thr 29 512 neg>thr 6013 loss [1.209, 0.911, -0.794, 1.211] |q0| 16.0
+  step 200 held bag>thr 304/359  neg0>thr 14535/53619  out1 |d| 0.0029 max 0.959
+step 200 bag<thr 128 512 neg>thr 2459 loss [1.262, 0.642, -2.975, 1.844] |q0| 17.6
+step 250 bag<thr 58 512 neg>thr 2287 loss [0.816, 0.407, -3.159, 2.835] |q0| 19.2
+  step 300 held bag>thr 347/359  neg0>thr 17384/53619  out1 |d| 0.0017 max 0.783
+step 300 bag<thr 57 512 neg>thr 4645 loss [1.059, 0.891, -0.866, 2.32] |q0| 18.2
+step 350 bag<thr 51 512 neg>thr 3666 loss [0.564, 0.476, -4.565, 4.249] |q0| 21.4
+  step 400 held bag>thr 353/359  neg0>thr 15015/53619  out1 |d| 0.0027 max 0.966
+step 400 bag<thr 25 512 neg>thr 2589 loss [0.384, 0.462, -2.168, 4.375] |q0| 22.2
+step 450 bag<thr 31 512 neg>thr 2030 loss [0.455, 0.307, -5.296, 3.872] |q0| 22.9
+  step 500 held bag>thr 331/359  neg0>thr 10001/53619  out1 |d| 0.0019 max 0.923
+step 500 bag<thr 63 512 neg>thr 1500 loss [0.552, 0.202, -5.341, 4.498] |q0| 23.5
+step 550 bag<thr 70 512 neg>thr 657 loss [1.028, 0.264, -3.611, 2.482] |q0| 22.7
+  step 600 held bag>thr 346/359  neg0>thr 7243/53619  out1 |d| 0.0040 max 0.984
+step 600 bag<thr 26 512 neg>thr 997 loss [0.659, 0.237, -2.33, 3.628] |q0| 24.2
+step 650 bag<thr 18 512 neg>thr 2126 loss [0.185, 0.26, -6.034, 6.543] |q0| 25.8
+  step 700 held bag>thr 325/359  neg0>thr 3302/53619  out1 |d| 0.0033 max 0.935
+step 700 bag<thr 89 512 neg>thr 740 loss [1.022, 0.338, -2.787, 2.604] |q0| 23.0
+/home/pi/github/jeonghyeon-net/change-even-g2-wake-word/train66.py:95: RuntimeWarning: overflow encountered in exp
+  return 1/(1+np.exp(-x))
+step 750 bag<thr 62 512 neg>thr 1958 loss [0.685, 0.287, -16.429, 5.546] |q0| 27.7
+  step 800 held bag>thr 343/359  neg0>thr 4663/53619  out1 |d| 0.0028 max 0.951
+step 800 bag<thr 34 512 neg>thr 2695 loss [0.768, 0.479, -1.751, 3.396] |q0| 23.6
+step 850 bag<thr 105 512 neg>thr 2288 loss [1.04, 0.383, -9.844, 4.359] |q0| 24.1
+  step 900 held bag>thr 337/359  neg0>thr 5571/53619  out1 |d| 0.0024 max 0.837
+step 900 bag<thr 70 512 neg>thr 1019 loss [0.913, 0.277, -4.134, 3.231] |q0| 24.1
+step 950 bag<thr 127 512 neg>thr 1336 loss [1.469, 0.248, -13.715, 3.855] |q0| 26.8
+  step 1000 held bag>thr 348/359  neg0>thr 4995/53619  out1 |d| 0.0027 max 0.975
+step 1000 bag<thr 39 512 neg>thr 2354 loss [0.757, 0.479, -1.948, 3.474] |q0| 24.6
+step 1050 bag<thr 58 512 neg>thr 935 loss [0.821, 0.264, -7.012, 3.583] |q0| 24.8
+  step 1100 held bag>thr 355/359  neg0>thr 6688/53619  out1 |d| 0.0018 max 0.854
+step 1100 bag<thr 20 512 neg>thr 1192 loss [0.649, 0.377, -2.052, 3.07] |q0| 24.8
+step 1150 bag<thr 50 512 neg>thr 3955 loss [0.793, 0.541, -1.108, 3.745] |q0| 26.8
+  step 1200 held bag>thr 336/359  neg0>thr 2910/53619  out1 |d| 0.0027 max 0.949
+step 1200 bag<thr 73 512 neg>thr 4518 loss [0.849, 0.515, -4.902, 3.756] |q0| 28.1
+step 1250 bag<thr 92 512 neg>thr 4271 loss [0.893, 0.517, -3.898, 3.961] |q0| 28.4
+  step 1300 held bag>thr 328/359  neg0>thr 1601/53619  out1 |d| 0.0021 max 0.918
+step 1300 bag<thr 88 512 neg>thr 3581 loss [0.853, 0.5, -2.426, 4.109] |q0| 28.7
+step 1350 bag<thr 103 512 neg>thr 2811 loss [0.906, 0.47, -2.304, 4.159] |q0| 29.4
+  step 1400 held bag>thr 289/359  neg0>thr 769/53619  out1 |d| 0.0017 max 0.834
+step 1400 bag<thr 95 512 neg>thr 2383 loss [0.865, 0.445, -2.123, 4.709] |q0| 30.2
+step 1450 bag<thr 111 512 neg>thr 2102 loss [0.929, 0.426, -3.057, 4.806] |q0| 30.9
+  step 1500 held bag>thr 288/359  neg0>thr 644/53619  out1 |d| 0.0015 max 0.790
+step 1500 bag<thr 96 512 neg>thr 1996 loss [0.88, 0.42, -2.236, 4.945] |q0| 31.4
+G2 quantised |q0| 31.4 b [-1.8339844 -6.9375   ] E change 2402 M change 6229 249
+   held keyword 289/359  HeyEven->0 15/90  HiEven->1 39/79  out0 other 416 (near 189)  out1 other 7  per 48 min
+   fa   keyword 0/0  HeyEven->0 7/82  HiEven->1 47/86  out0 other 419 (near 148)  out1 other 10  per 40 min
+exit 0

@@ -1,0 +1,17 @@
+train 239520 bags 1101 neg 184435 1
+step 50 bag<thr 512 512 neg>thr 0 loss [4.63, 0.766, -2.995, -1.998] |q0| 4.2
+step 100 bag<thr 512 512 neg>thr 0 loss [4.765, 0.634, -3.185, -1.872] |q0| 4.5
+step 150 bag<thr 512 512 neg>thr 0 loss [4.769, 0.638, -3.146, -2.094] |q0| 3.6
+step 200 bag<thr 512 512 neg>thr 0 loss [4.379, 0.711, -2.811, -1.693] |q0| 2.9
+step 250 bag<thr 512 512 neg>thr 0 loss [4.303, 0.736, -2.806, -1.565] |q0| 2.8
+step 300 bag<thr 512 512 neg>thr 0 loss [4.427, 0.691, -2.757, -1.835] |q0| 2.8
+step 350 bag<thr 512 512 neg>thr 0 loss [4.503, 0.691, -2.926, -1.95] |q0| 2.8
+step 400 bag<thr 512 512 neg>thr 0 loss [4.85, 0.539, -3.097, -2.513] |q0| 2.2
+step 450 bag<thr 512 512 neg>thr 0 loss [4.95, 0.248, -3.132, -2.643] |q0| 2.2
+step 500 bag<thr 512 512 neg>thr 0 loss [5.368, 0.0, -3.468, -3.238] |q0| 1.3
+step 550 bag<thr 512 512 neg>thr 0 loss [5.302, 0.0, -3.412, -3.118] |q0| 1.6
+step 600 bag<thr 512 512 neg>thr 0 loss [5.732, 0.0, -3.786, -3.652] |q0| 0.8
+held66 keyword 0/359  HeyEven->0 0/90  HiEven->1 39/79  out0 other 0 (near 0)  out1 other 6  per 48 min
+fa66 keyword 0/0  HeyEven->0 0/82  HiEven->1 42/86  out0 other 0 (near 0)  out1 other 5  per 40 min
+done 92
+exit 0

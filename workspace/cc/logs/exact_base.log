@@ -1,0 +1,2 @@
+stock | real_ho FA out0/out1 [0, 0] | user_ho calls [0, 105] FA [0, 0] | syn_ho kw [0, 359] FA [2, 3] stock words {'Hey Even': [31, 90], 'Hi Even': [39, 79]}
+   profile (13 real calls / 30 syn): {'base': (0, 0), 'gain4': (0, 0), 'gain0.25': (0, 0), 'gain0.0625': (0, 0), 'gain0.015625': (0, 0), 'gain0.00390625': (0, 0), 'noise100': (0, 0), 'noise300': (0, 0), 'tilt_hp': (0, 0), 'tilt_lp': (0, 0), 'start-80_zero': (0, 0), 'start+0_real': (0, 0)}

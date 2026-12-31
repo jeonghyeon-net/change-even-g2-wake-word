@@ -1,0 +1,30 @@
+train windows 419160 bags 1461
+  step 250 tgt 0.0002 b0 -2.84 user_ho 0/105 syn_ho 3/359 | neg>thr real 9/118960 syn 42/53619 | out1 max|d| 0.835
+  step 250 tgt 5e-05 b0 -2.91 user_ho 0/105 syn_ho 1/359 | neg>thr real 1/118960 syn 13/53619 | out1 max|d| 0.835
+  step 500 tgt 0.0002 b0 -4.33 user_ho 0/105 syn_ho 15/359 | neg>thr real 4/118960 syn 36/53619 | out1 max|d| 0.896
+  step 500 tgt 5e-05 b0 -4.62 user_ho 0/105 syn_ho 1/359 | neg>thr real 0/118960 syn 7/53619 | out1 max|d| 0.896
+  step 750 tgt 0.0002 b0 -5.08 user_ho 14/105 syn_ho 114/359 | neg>thr real 0/118960 syn 70/53619 | out1 max|d| 0.963
+  step 750 tgt 5e-05 b0 -5.57 user_ho 8/105 syn_ho 81/359 | neg>thr real 0/118960 syn 29/53619 | out1 max|d| 0.963
+  step 1000 tgt 0.0002 b0 -5.44 user_ho 1/105 syn_ho 157/359 | neg>thr real 0/118960 syn 51/53619 | out1 max|d| 0.864
+  step 1000 tgt 5e-05 b0 -6.42 user_ho 0/105 syn_ho 77/359 | neg>thr real 0/118960 syn 11/53619 | out1 max|d| 0.864
+  step 1250 tgt 0.0002 b0 -6.72 user_ho 2/105 syn_ho 138/359 | neg>thr real 2/118960 syn 39/53619 | out1 max|d| 0.699
+  step 1250 tgt 5e-05 b0 -8.20 user_ho 0/105 syn_ho 58/359 | neg>thr real 0/118960 syn 5/53619 | out1 max|d| 0.699
+  step 1500 tgt 0.0002 b0 -4.45 user_ho 23/105 syn_ho 197/359 | neg>thr real 0/118960 syn 78/53619 | out1 max|d| 0.748
+  step 1500 tgt 5e-05 b0 -5.95 user_ho 7/105 syn_ho 118/359 | neg>thr real 0/118960 syn 20/53619 | out1 max|d| 0.748
+  step 1750 tgt 0.0002 b0 -4.47 user_ho 23/105 syn_ho 204/359 | neg>thr real 0/118960 syn 75/53619 | out1 max|d| 0.664
+  step 1750 tgt 5e-05 b0 -5.98 user_ho 10/105 syn_ho 131/359 | neg>thr real 0/118960 syn 23/53619 | out1 max|d| 0.664
+  step 2000 tgt 0.0002 b0 -4.61 user_ho 27/105 syn_ho 215/359 | neg>thr real 0/118960 syn 84/53619 | out1 max|d| 0.772
+  step 2000 tgt 5e-05 b0 -6.21 user_ho 11/105 syn_ho 143/359 | neg>thr real 0/118960 syn 27/53619 | out1 max|d| 0.772
+  step 2250 tgt 0.0002 b0 -4.53 user_ho 24/105 syn_ho 200/359 | neg>thr real 1/118960 syn 63/53619 | out1 max|d| 0.692
+  step 2250 tgt 5e-05 b0 -5.96 user_ho 12/105 syn_ho 135/359 | neg>thr real 0/118960 syn 20/53619 | out1 max|d| 0.692
+  step 2500 tgt 0.0002 b0 -4.63 user_ho 27/105 syn_ho 216/359 | neg>thr real 0/118960 syn 79/53619 | out1 max|d| 0.653
+  step 2500 tgt 5e-05 b0 -6.21 user_ho 11/105 syn_ho 140/359 | neg>thr real 0/118960 syn 28/53619 | out1 max|d| 0.653
+  step 2750 tgt 0.0002 b0 -4.78 user_ho 23/105 syn_ho 215/359 | neg>thr real 0/118960 syn 64/53619 | out1 max|d| 0.610
+  step 2750 tgt 5e-05 b0 -6.21 user_ho 11/105 syn_ho 140/359 | neg>thr real 0/118960 syn 28/53619 | out1 max|d| 0.610
+  step 3000 tgt 0.0002 b0 -4.67 user_ho 24/105 syn_ho 218/359 | neg>thr real 0/118960 syn 66/53619 | out1 max|d| 0.596
+  step 3000 tgt 5e-05 b0 -6.19 user_ho 11/105 syn_ho 141/359 | neg>thr real 0/118960 syn 28/53619 | out1 max|d| 0.596
+MC done 519
+   user_ho keyword 39/105  HeyEven->0 0/0  HiEven->1 0/0  out0 other 1 (near 1)  out1 other 0  per 20 min
+   syn_ho keyword 217/359  HeyEven->0 4/90  HiEven->1 41/79  out0 other 78 (near 54)  out1 other 8  per 48 min
+   real_ho keyword 0/0  HeyEven->0 0/0  HiEven->1 0/0  out0 other 0 (near 0)  out1 other 0  per 80 min
+exit 0

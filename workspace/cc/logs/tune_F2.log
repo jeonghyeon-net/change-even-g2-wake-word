@@ -1,0 +1,49 @@
+step 50 bag<thr 36 512 neg>thr 6714 loss [0.598, 0.758, -0.809, 6.428] |q0| 6.5
+  step 100 held bag>thr 351/359  neg0>thr 44955/53619  out1 |d| 0.0010 max 0.579
+step 100 bag<thr 30 512 neg>thr 7032 loss [0.564, 0.76, -0.858, 7.16] |q0| 7.7
+step 150 bag<thr 10 512 neg>thr 7432 loss [0.503, 0.748, -0.642, 7.209] |q0| 8.1
+  step 200 held bag>thr 359/359  neg0>thr 49496/53619  out1 |d| 0.0015 max 0.684
+step 200 bag<thr 4 512 neg>thr 7476 loss [0.484, 0.739, -0.503, 6.545] |q0| 8.3
+step 250 bag<thr 7 512 neg>thr 7618 loss [0.493, 0.739, -0.397, 6.147] |q0| 8.4
+  step 300 held bag>thr 359/359  neg0>thr 50598/53619  out1 |d| 0.0012 max 0.700
+step 300 bag<thr 6 512 neg>thr 7687 loss [0.461, 0.74, -0.179, 6.531] |q0| 8.6
+step 350 bag<thr 2 512 neg>thr 7725 loss [0.444, 0.744, -0.063, 5.902] |q0| 8.8
+  step 400 held bag>thr 359/359  neg0>thr 50996/53619  out1 |d| 0.0006 max 0.589
+step 400 bag<thr 3 512 neg>thr 7835 loss [0.435, 0.752, 0.079, 5.893] |q0| 8.9
+step 450 bag<thr 2 512 neg>thr 7861 loss [0.449, 0.762, 0.26, 5.21] |q0| 8.8
+  step 500 held bag>thr 359/359  neg0>thr 51386/53619  out1 |d| 0.0005 max 0.421
+step 500 bag<thr 4 512 neg>thr 7893 loss [0.474, 0.767, 0.172, 5.569] |q0| 8.9
+step 550 bag<thr 1 512 neg>thr 7959 loss [0.463, 0.778, 0.216, 5.15] |q0| 8.8
+  step 600 held bag>thr 359/359  neg0>thr 51631/53619  out1 |d| 0.0004 max 0.368
+step 600 bag<thr 1 512 neg>thr 7986 loss [0.473, 0.787, 0.13, 5.063] |q0| 8.7
+step 650 bag<thr 1 512 neg>thr 8105 loss [0.452, 0.798, 0.202, 5.08] |q0| 8.6
+  step 700 held bag>thr 359/359  neg0>thr 51862/53619  out1 |d| 0.0004 max 0.342
+step 700 bag<thr 0 512 neg>thr 8164 loss [0.48, 0.81, 0.454, 4.839] |q0| 8.5
+step 750 bag<thr 0 512 neg>thr 8287 loss [0.486, 0.828, 0.323, 4.587] |q0| 8.3
+  step 800 held bag>thr 359/359  neg0>thr 52065/53619  out1 |d| 0.0003 max 0.267
+step 800 bag<thr 1 512 neg>thr 8418 loss [0.521, 0.851, 0.184, 4.646] |q0| 7.9
+step 850 bag<thr 0 512 neg>thr 8692 loss [0.579, 0.891, 0.434, 4.333] |q0| 7.4
+  step 900 held bag>thr 359/359  neg0>thr 52145/53619  out1 |d| 0.0003 max 0.225
+step 900 bag<thr 1 512 neg>thr 9073 loss [0.657, 0.959, 0.246, 3.822] |q0| 6.5
+step 950 bag<thr 0 512 neg>thr 9714 loss [0.758, 1.0, 0.328, 3.175] |q0| 5.3
+  step 1000 held bag>thr 359/359  neg0>thr 52257/53619  out1 |d| 0.0003 max 0.228
+step 1000 bag<thr 0 512 neg>thr 10065 loss [0.786, 1.0, 0.388, 3.01] |q0| 4.9
+step 1050 bag<thr 0 512 neg>thr 10279 loss [0.803, 1.0, 0.389, 2.771] |q0| 4.5
+  step 1100 held bag>thr 359/359  neg0>thr 52627/53619  out1 |d| 0.0002 max 0.182
+step 1100 bag<thr 0 512 neg>thr 10756 loss [0.841, 1.0, 0.429, 2.645] |q0| 4.1
+step 1150 bag<thr 0 512 neg>thr 10932 loss [0.845, 1.0, 0.475, 2.382] |q0| 3.7
+  step 1200 held bag>thr 359/359  neg0>thr 52877/53619  out1 |d| 0.0002 max 0.147
+step 1200 bag<thr 0 512 neg>thr 11299 loss [0.875, 1.0, 0.519, 2.27] |q0| 3.3
+step 1250 bag<thr 0 512 neg>thr 11474 loss [0.865, 1.0, 0.567, 2.317] |q0| 3.1
+  step 1300 held bag>thr 359/359  neg0>thr 53085/53619  out1 |d| 0.0002 max 0.179
+step 1300 bag<thr 0 512 neg>thr 11926 loss [0.86, 1.0, 0.666, 2.018] |q0| 2.7
+step 1350 bag<thr 0 512 neg>thr 11801 loss [0.806, 1.0, 0.711, 2.257] |q0| 2.7
+  step 1400 held bag>thr 359/359  neg0>thr 53284/53619  out1 |d| 0.0003 max 0.256
+step 1400 bag<thr 0 512 neg>thr 12232 loss [0.771, 1.0, 0.849, 2.168] |q0| 2.6
+step 1450 bag<thr 0 512 neg>thr 9553 loss [0.554, 0.99, 1.024, 2.846] |q0| 4.9
+  step 1500 held bag>thr 359/359  neg0>thr 52671/53619  out1 |d| 0.0006 max 0.337
+step 1500 bag<thr 0 512 neg>thr 8447 loss [0.407, 0.927, 1.425, 3.255] |q0| 6.2
+F2 quantised |q0| 6.2 b [ 0.15478516 -1.2138672 ] E change 559 M change 660 238
+   held keyword 2/359  HeyEven->0 0/90  HiEven->1 43/79  out0 other 116 (near 0)  out1 other 8  per 48 min
+   fa   keyword 0/0  HeyEven->0 1/82  HiEven->1 46/86  out0 other 119 (near 2)  out1 other 6  per 40 min
+exit 0

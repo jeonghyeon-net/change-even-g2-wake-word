@@ -1,0 +1,4 @@
+r2 readout {'pos_margin': 1.5, 'neg_margin': 1.5, 'pos_weight': 10.0, 'hard_weight': 2.0} |q0| 6.2 b0 -0.0
+   held keyword 1/359  HeyEven->0 0/90  HiEven->1 39/79  out0 other 55 (near 0)  out1 other 6  per 48 min
+   fa   keyword 0/0  HeyEven->0 0/82  HiEven->1 42/86  out0 other 47 (near 0)  out1 other 5  per 40 min
+exit 0

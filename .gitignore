@@ -10,3 +10,6 @@ data/
 *.wav
 *.npy
 .env*
+
+# private workspace data (see workspace/README.md)
+work/

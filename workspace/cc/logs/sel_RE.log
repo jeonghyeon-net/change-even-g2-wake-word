@@ -1,0 +1,9 @@
+RE_raw.pkl shift 0.0 b0 -7.87 | user 18/105 userFA 0 | real80 FA 0 out1 0 | syn kw 75/359 FA48 21 out1 5 HiEven 41/79 | fa40 5 out1 6
+RE_raw.pkl shift 0.5 b0 -7.37 | user 32/105 userFA 0 | real80 FA 0 out1 0 | syn kw 101/359 FA48 28 out1 5 HiEven 41/79 | fa40 8 out1 6
+RE_raw.pkl shift 1.0 b0 -6.87 | user 47/105 userFA 2 | real80 FA 1 out1 0 | syn kw 135/359 FA48 42 out1 5 HiEven 41/79 | fa40 21 out1 6
+RE_raw.pkl shift 1.5 b0 -6.37 | user 67/105 userFA 3 | real80 FA 1 out1 0 | syn kw 172/359 FA48 62 out1 5 HiEven 41/79 | fa40 35 out1 6
+RE_raw.pkl shift 2.0 b0 -5.87 | user 78/105 userFA 7 | real80 FA 1 out1 0 | syn kw 203/359 FA48 80 out1 5 HiEven 41/79 | fa40 49 out1 6
+RE_raw.pkl shift 2.5 b0 -5.37 | user 86/105 userFA 12 | real80 FA 3 out1 0 | syn kw 233/359 FA48 100 out1 5 HiEven 41/79 | fa40 67 out1 6
+RE_raw.pkl shift 3.0 b0 -4.87 | user 96/105 userFA 20 | real80 FA 6 out1 0 | syn kw 261/359 FA48 134 out1 5 HiEven 41/79 | fa40 99 out1 6
+RE_raw.pkl shift 3.5 b0 -4.37 | user 100/105 userFA 26 | real80 FA 12 out1 0 | syn kw 278/359 FA48 179 out1 5 HiEven 41/79 | fa40 142 out1 6
+RE_raw.pkl shift 4.0 b0 -3.87 | user 101/105 userFA 45 | real80 FA 40 out1 0 | syn kw 294/359 FA48 216 out1 5 HiEven 41/79 | fa40 193 out1 6
