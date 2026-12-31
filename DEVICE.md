@@ -146,6 +146,23 @@ python3 read_case_status.py --port /dev/cu.usbserial-XXXX
 
 순정 `firmware/2.5.1.12.bin`은 `g2flash` 검사기로 6개 구성 요소(`codec` 330,012 B 포함)가 모두 통과했다. `g2flash`에는 버전 비교 게이트가 없고 `--stop-before heartbeat` 드라이런은 디스커버리까지만 수행해 쓰기가 없음을 확인했다.
 
+### 5.2 왼쪽 렌즈 순정 재전송 (부분 성공)
+
+같은 날 왼쪽 렌즈에 순정 `2.5.1.12` 전체를 `--lens left`로 재전송했다. 앞 5개 구성 요소는 END 검사에서 모두 `status=8`(`UPDATING`)을 받았다.
+
+|순서|구성 요소|전송 크기|블록|결과|
+|---|---|---|---|---|
+|0|`firmware/codec.bin`|329,884 B|81|`status=8 (UPDATING)`|
+|1|`firmware/ble_em9305.bin`|211,948 B|52|`status=8 (UPDATING)`|
+|2|`firmware/touch.bin`|34,720 B|9|`status=8 (UPDATING)`|
+|3|`firmware/box.bin`|55,784 B|14|`status=8 (UPDATING)`|
+|4|`ota/s200_bootloader.bin`|149,773 B|37|`status=8 (UPDATING)`|
+|5|`ota/s200_firmware_ota.bin`|3,844,116 B|939|**실패**|
+
+마지막 메인 앱은 3회 시도 모두 `no ack op=0x02` 뒤 BLE 끊김으로 중단됐다. 끊긴 지점은 10·378·633번째 블록이었고 각 시도는 `BEGIN`부터 다시 시작했다. 이 경로는 블록 번호도 커밋 오프셋 조회도 없어 재개가 불가능하다. 전송 뒤 왼쪽 렌즈는 광고(`_L_`)와 BLE 응답에 복귀했고, 좌우 조회값은 여전히 `2.5.1.12`였다. 다만 마지막 구성 요소가 실패해 6개 전체를 마친 재부팅 단계에는 도달하지 않았고, 재조회에서도 NUS 응답은 여전히 0바이트라 코덱 적용 여부는 확인하지 못했다.
+
+`status=8`이 END 검사 통과 뒤의 정상 `UPDATING` 값이라는 점은 이번 출력으로 확정됐다(7이 `CHECK_FAIL`).
+
 ## 6. 아직 하지 않은 것
 
 - 케이스 USB를 통한 안경 펌웨어 쓰기·복구
