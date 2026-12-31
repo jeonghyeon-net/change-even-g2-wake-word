@@ -17,7 +17,9 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-from g2lab import evenota, fwpk, version
+from build_mix45 import DIGEST
+from check31 import FIELDS
+from g2lab import evenota, fwpk, portable, version
 from g2lab.apollo_pkg import decide_upgrade
 
 ROOT = Path(__file__).resolve().parent
@@ -108,11 +110,44 @@ def _component_summary(image: bytes) -> dict:
     }
 
 
+def _check_mix45(stock_raw: bytes, lab_raw: bytes) -> None:
+    stock, base = portable.locate(stock_raw)
+    lab = fwpk.Container.parse(lab_raw)
+    src = stock.by_type(fwpk.SEC_FW)
+    dst = lab.by_type(fwpk.SEC_FW)
+    if dst.size != src.size or lab.version not in (stock.version, stock.version + 1):
+        raise KitError('Unexpected codec layout or version')
+    fwpk.check_firmware(src.data, stock.version)
+    fwpk.check_firmware(dst.data, lab.version)
+    expected = bytearray(src.data)
+    patch = bytearray()
+    for start, size in FIELDS:
+        region = slice(base + start, base + start + size)
+        patch.extend(dst.data[region])
+        expected[region] = dst.data[region]
+    if sha256(patch).hexdigest() != DIGEST:
+        raise KitError('LAB model does not match mix45')
+    if lab.version != stock.version:
+        struct.pack_into('<I', expected, 8, lab.version)
+        banner = version.render(lab.version).encode('ascii') + b'\0'
+        for _, pos, text in version.banner_versions(stock):
+            expected[pos:pos+len(text)+1] = banner
+    src.data = fwpk.refresh_fint(bytes(expected))
+    stock.version = lab.version
+    if stock.build() != lab_raw:
+        raise KitError('LAB differs outside the allowed codec fields')
+
+
 def _codec_upgrade_summary(stock: bytes, lab: bytes) -> dict:
     stock_raw = evenota.extract(stock, CODEC)
     lab_raw = evenota.extract(lab, CODEC)
     stock_container = fwpk.Container.parse(stock_raw)
     lab_container = fwpk.Container.parse(lab_raw)
+    for c, raw in ((stock_container, stock_raw), (lab_container, lab_raw)):
+        if [s.type for s in c.sections] != [1, 2] or c.build(check_limit=False) != raw:
+            raise KitError('Non-canonical codec or invalid FWPK CRC')
+    if evenota.replace_component(stock, CODEC, lab_raw) != lab:
+        raise KitError('LAB differs outside the codec payload and its OTA CRCs')
     stock_info = version.check_consistency(stock_container)
     lab_info = version.check_consistency(lab_container)
     if not stock_info["consistent"]:
@@ -122,6 +157,12 @@ def _codec_upgrade_summary(stock: bytes, lab: bytes) -> dict:
             "LAB codec FWPK header and version banners disagree; "
             "the codec could be re-flashed on every boot"
         )
+    fw = stock_container.by_type(fwpk.SEC_FW)
+    if fw.data.startswith(b'BINH') or fw.size in version.BANNERS:
+        try:
+            _check_mix45(stock_raw, lab_raw)
+        except ValueError as exc:
+            raise KitError(str(exc)) from exc
     changed = lab_container.version != stock_container.version
     # This models the stock Apollo codec-DFU version check from observed log
     # strings. It is not a hardware-validated guarantee.
@@ -183,16 +224,17 @@ def verify_files(files: dict[str, bytes], version: str, index_path: Path = INDEX
         raise KitError("codec payload size changed; length-preserving patch expected")
     if stock_components[MAIN] != lab_components[MAIN]:
         raise KitError("LAB main application differs from stock")
-    if stock_components[BOOTLOADER] != lab_components[BOOTLOADER]:
+    if stock_components.get(BOOTLOADER) != lab_components.get(BOOTLOADER):
         raise KitError("LAB bootloader differs from stock")
     if stock_components[CODEC]["sha256"] != entry.get("codec"):
         raise KitError("stock codec digest does not match firmware/index.json")
     codec_gate = _codec_upgrade_summary(files[stock_name], files[f"LAB-goraeya-{version}.bin"])
     blocking_issues = [
-        "6개 구성 요소 OTA에 부트로더가 포함되고 기본 g2flash에는 구성 요소 선택 기능이 없음",
         f"{version} 메인 앱이 죽었을 때 검증된 복구 경로가 없음",
         f"이 LAB 이미지의 {version} 실기 코덱 적용·호출어 동작 검증이 없음",
     ]
+    if BOOTLOADER in lab_components:
+        blocking_issues.insert(0, 'OTA에 부트로더가 포함되고 기본 g2flash에는 구성 요소 선택 기능이 없음')
     if not codec_gate["version_changed"]:
         blocking_issues.insert(
             0,

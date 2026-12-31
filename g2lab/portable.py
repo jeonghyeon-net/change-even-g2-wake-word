@@ -17,6 +17,8 @@ def locate(raw):
     if c.build(check_limit=False) != raw or sum(s.type == 2 for s in c.sections) != 1:
         raise ValueError('Non-canonical FWPK, bad CRC or ambiguous firmware')
     data = c.by_type(2).data
+    if data.startswith(b'BINH') or len(data) in fwpk.FINT_SIZES | fwpk.LEGACY_SIZES:
+        fwpk.check_firmware(data, c.version)
     start = data.find(PREFIX)
     if start < 0 or data.find(PREFIX, start + 1) >= 0:
         raise ValueError('Unknown or ambiguous NPU command signature')
@@ -43,6 +45,8 @@ def process(raw, head=None):
     if len(head)!=SIZE or head[4:516]!=old[4:516] or not all(map(math.isfinite,struct.unpack_from('<ee',head))):
         raise ValueError('Expected same sparse layout and finite biases')
     fw.data = fw.data[:p]+head+fw.data[p+SIZE:]
+    if fw.data.startswith(b'BINH'):
+        fw.data = fwpk.refresh_fint(fw.data)
     result = c.build(check_limit=False)
     if len(result)!=len(codec):
         raise ValueError('Codec size changed')

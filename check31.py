@@ -2,24 +2,36 @@
 import hashlib, json
 from pathlib import Path
 from g2lab.portable import locate, process, KEY, evenota
-from g2lab.fwpk import Container
+from g2lab import fwpk
+
+FIELDS = ((0, 4), (516, 250), (2046, 7805), (0x267c, 1408), (0x2e7c, 2613))
 
 
 def apply(raw,patch,temporal=False,early=False):
     assert not early or temporal
     assert process(raw,process(raw))==raw and len(patch)==8059+1408*temporal+2613*early
-    c,i=locate(raw);s=c.by_type(2);base=s.offset+i
-    allowed=set(range(44,48));start=0
-    buf=bytearray(raw)
-    fields=[(0,4),(516,250),(2046,7805)]
-    if temporal:fields.append((0x267c,1408))
-    if early:fields.append((0x2e7c,2613))
-    for offset,length in fields:
-        p=base+offset;allowed.update(range(p,p+length));buf[p:p+length]=patch[start:start+length];start+=length
-    import zlib,struct
-    struct.pack_into('<I',buf,44,zlib.crc32(buf[s.offset:]))
-    out=bytes(buf);assert Container.parse(out).build(check_limit=False)==out
-    assert {j for j,(a,b) in enumerate(zip(raw,out,strict=True)) if a!=b}<=allowed
+    c, base = locate(raw)
+    s = c.by_type(fwpk.SEC_FW)
+    fwpk.check_firmware(s.data, c.version)
+    crc = 16 + 16 * c.sections.index(s) + 12
+    allowed = set(range(crc, crc+4))
+    if s.size in fwpk.FINT_SIZES:
+        end = s.offset + s.size
+        allowed.update(range(end-20, end-16))
+        allowed.update(range(end-4, end))
+    buf = bytearray(s.data)
+    start = 0
+    for offset, length in FIELDS[:3 + temporal + early]:
+        p = base + offset
+        allowed.update(range(s.offset+p, s.offset+p+length))
+        buf[p:p+length] = patch[start:start+length]
+        start += length
+    s.data = fwpk.refresh_fint(bytes(buf))
+    out = c.build(check_limit=False)
+    parsed = fwpk.Container.parse(out)
+    assert parsed.build(check_limit=False) == out
+    fwpk.check_firmware(parsed.by_type(fwpk.SEC_FW).data, parsed.version)
+    assert {j for j,(a,b) in enumerate(zip(raw,out,strict=True)) if a!=b} <= allowed
     return out
 
 

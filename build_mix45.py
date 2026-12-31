@@ -1,5 +1,6 @@
 """Build only the offline mix45 codec, never a flashable OTA."""
 import argparse
+import json
 from hashlib import sha256
 from pathlib import Path
 
@@ -16,10 +17,13 @@ def build(source):
     patch = PATCH.read_bytes()
     if sha256(patch).hexdigest() != DIGEST:
         raise ValueError('Unexpected mix45 patch')
+    raw = evenota.extract(source, KEY) if source.startswith(evenota.MAGIC) else source
+    index = json.loads((PATCH.parents[1] / 'firmware/index.json').read_bytes())
+    if sha256(raw).hexdigest() not in {row['codec'] for row in index}:
+        raise ValueError('Not an indexed stock codec')
     if process(source, process(source)) != source:
         raise ValueError('Stock round trip failed')
     if source.startswith(b'EVENOTA\0'):
-        raw = evenota.extract(source, KEY)
         trial = apply(raw, patch, True, True)
         packed = evenota.replace_component(source, KEY, trial)
         if evenota.extract(packed, KEY) != trial or evenota.replace_component(packed, KEY, raw) != source:

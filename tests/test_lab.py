@@ -72,8 +72,7 @@ class TestFwpk(unittest.TestCase):
         )
         with self.assertRaises(fwpk.FwpkError):
             oversized.build()
-        # The real image must sit under the 80 x 4 KiB ceiling.
-        self.assertLess(len(self.raw), fwpk.CHIP_FLASH_LIMIT)
+        self.assertLess(fw.size, fwpk.CHIP_FLASH_LIMIT)
 
 
 class TestKeywords(unittest.TestCase):
@@ -206,13 +205,11 @@ class TestVersion(unittest.TestCase):
         info = version.check_consistency(reparsed)
         self.assertTrue(info["consistent"], info["mismatched"])
         self.assertEqual(info["header"], "0.0.2.4")
-        # Only the version byte, the two banner last-chars and the fw entry CRC
-        # moved: nothing was resized or shifted.
         fw = self.container.by_name("fw")
         info = version.check_consistency(self.container)
         banner_last = {fw.offset + offset + 6 for _, offset, _ in info["banners"]}
         fw_crc_field = 0x10 + 16 * 1 + 12  # offset of section 1's crc32 in the table
-        expected = {0x04} | set(range(fw_crc_field, fw_crc_field + 4)) | banner_last
+        expected = {0x04, fw.offset + 8} | set(range(fw_crc_field, fw_crc_field + 4)) | banner_last
         diffs = {i for i, (a, b) in enumerate(zip(blob, self.raw)) if a != b}
         self.assertEqual(diffs, expected)
 

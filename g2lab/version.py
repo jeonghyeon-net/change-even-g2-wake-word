@@ -1,23 +1,8 @@
-"""Codec firmware version handling.
-
-Two representations of the same value live in the image:
-
-* the FWPK header field -- ``[codec.dfu]Firmware package version: %s (0x%08X)``
-* a NUL terminated ASCII banner in *both* the boot and fw payloads
-  (``0.0.2.3`` for header ``0x00000203``), referenced from pointer tables
-  (``[LVP]MCU Version: [%s]``).
-
-The header value is rendered ``%d.%d.%d.%d`` from its bytes in big-endian
-order: ``0x00000203`` -> ``0.0.2.3``.
-
-Patching only the header is dangerous: the codec keeps reporting the old
-version from its banner, so ``Codec version is different from package
-version`` stays true on every boot and the glasses would re-flash the codec
-forever. Always patch both, which is what :func:`set_version` does.
-"""
+"""FWPK and BINH numeric versions and the two NUL-terminated fw banners."""
 
 from __future__ import annotations
 
+import re
 import struct
 from dataclasses import dataclass, field
 from typing import Dict, List
@@ -74,33 +59,35 @@ def banner_versions(container: fwpk.Container) -> List[tuple[str, int, str]]:
 
     Returns ``(section, offset, text)``. Used to prove header and banner agree.
     """
-    results: List[tuple[str, int, str]] = []
-    for section in container.sections:
-        data = section.data
-        for offset in range(len(data) - 8):
-            if data[offset : offset + 7].count(b".") != 3:
-                continue
-            candidate = data[offset : offset + 7]
-            if candidate[0:1].isdigit() and data[offset + 7 : offset + 8] == b"\0":
-                try:
-                    text = candidate.decode("ascii")
-                    parse(text)
-                except (UnicodeDecodeError, VersionError):
-                    continue
-                results.append((section.name, offset, text))
-    return results
+    pattern = rb'(?<![0-9])((?:\d{1,3}\.){3}\d{1,3})\0'
+    return [(s.name, m.start(), m[1].decode('ascii')) for s in container.sections
+            for m in re.finditer(pattern, s.data)]
+
+
+BANNERS = {
+    281088: (35572, 236900), 287024: (38092, 242836), 287808: (38580, 243620),
+    290808: (38636, 245100), 291064: (38892, 245356), 291600: (39016, 245892),
+}
 
 
 def check_consistency(container: fwpk.Container) -> Dict[str, object]:
     """Compare the header version against every banner found in the payloads."""
     expected = render(container.version)
     found = banner_versions(container)
-    mismatched = [(section, offset, text) for section, offset, text in found if text != expected]
+    fw = container.by_type(fwpk.SEC_FW)
+    layout_ok = bool(found)
+    exceptions = set()
+    if fw and (fw.data.startswith(b'BINH') or fw.size in BANNERS):
+        offsets = BANNERS.get(fw.size, ())
+        layout_ok = bool(offsets) and [(s, p) for s, p, _ in found] == [('fw', p) for p in offsets]
+        if (fw.size, container.version) in {(287024, 0x201), (287808, 0x202)}:
+            exceptions.add(('fw', offsets[1], '0.0.2.0'))
+    mismatched = [item for item in found if item[2] != expected and item not in exceptions]
     return {
         "header": expected,
         "banners": found,
         "mismatched": mismatched,
-        "consistent": not mismatched,
+        "consistent": layout_ok and not mismatched,
     }
 
 
@@ -114,12 +101,22 @@ def set_version(container: fwpk.Container, new_version: int, *, keep_banners: bo
             "pick a version with the same digit widths"
         )
 
-    needle = old_text.encode("ascii") + b"\0"
-    replacement = new_text.encode("ascii") + b"\0"
+    info = check_consistency(container)
+    if not keep_banners and not info['consistent']:
+        raise VersionError('Missing or inconsistent codec version banners')
     sections = []
     for section in container.sections:
         data = section.data
-        if not keep_banners:
-            data = data.replace(needle, replacement)
+        binh = section.type == fwpk.SEC_FW and (data.startswith(b'BINH') or len(data) in BANNERS)
+        if binh:
+            fwpk.check_firmware(data, container.version)
+        buf = bytearray(data)
+        if not keep_banners and new_version != container.version:
+            for name, offset, text in info['banners']:
+                if name == section.name:
+                    buf[offset:offset+len(text)] = new_text.encode('ascii')
+        if binh:
+            struct.pack_into('<I', buf, 8, new_version)
+        data = fwpk.refresh_fint(bytes(buf)) if binh else bytes(buf)
         sections.append(fwpk.Section(type=section.type, data=data))
     return fwpk.Container(version=new_version, sections=sections)

@@ -15,6 +15,8 @@ FLASHER = 'a5c2a30406b3923dae3df73ca5a08ca9e50c306b14b2eb59fbde048330237f19'
 def bump_package_version(codec):
     """Increment the codec FWPK package version and both embedded banners."""
     container = fwpk.Container.parse(codec)
+    if container.build(check_limit=False) != codec or [s.type for s in container.sections] != [1, 2]:
+        raise ValueError('Non-canonical codec or invalid FWPK CRC')
     before = codec_version.check_consistency(container)
     if not before['consistent']:
         raise ValueError('Codec header and version banners already disagree')
@@ -25,6 +27,9 @@ def bump_package_version(codec):
     if len(rebuilt) != len(codec):
         raise ValueError('Codec version bump changed image size')
     parsed = fwpk.Container.parse(rebuilt)
+    fw = parsed.by_type(fwpk.SEC_FW)
+    if fw.data.startswith(b'BINH') or fw.size in codec_version.BANNERS:
+        fwpk.check_firmware(fw.data, parsed.version)
     if not all(item['ok'] for item in parsed.verify()):
         raise ValueError('Codec section CRC32 check failed after version bump')
     after = codec_version.check_consistency(parsed)
@@ -58,6 +63,8 @@ def prepare(version, flasher, directory, bump_codec=False):
     files = {f'STOCK-{version}.bin': stock, f'LAB-goraeya-{version}.bin': trial}
     manifest = {name: sha256(data).hexdigest() for name, data in files.items()}
     files['hashes.json'] = json.dumps(manifest, indent=2).encode()
+    from verify_kit import verify_files
+    verify_files(files, version)
     for name in ('preflight.py', 'INSTALL.md'):
         files[name] = (ROOT/name).read_bytes()
     suffix = '-vbump' if bump_codec else ''

@@ -35,8 +35,7 @@ SEC_FW = 2
 SEC_NAMES = {SEC_BOOT: "boot", SEC_FW: "fw"}
 SEC_TYPES = {v: k for k, v in SEC_NAMES.items()}
 
-# The codec flash write path is described as an "80-block codec component" with
-# 4 KiB blocks, i.e. 327,680 bytes. Anything larger cannot be uploaded.
+# Conservative fw section policy, not a measured hardware or BLE limit.
 CHIP_FLASH_BLOCKS = 80
 CHIP_BLOCK_SIZE = 4096
 CHIP_FLASH_LIMIT = CHIP_FLASH_BLOCKS * CHIP_BLOCK_SIZE
@@ -48,6 +47,35 @@ class FwpkError(ValueError):
 
 def crc32(data: bytes) -> int:
     return zlib.crc32(data) & 0xFFFFFFFF
+
+
+BINH = b'BINH\xaa\x55\xaa\x55'
+LEGACY_SIZES = {281088, 287024, 287808}
+FINT_SIZES = {290808, 291064, 291600}
+FINT = struct.Struct('<4s8I')
+
+
+def refresh_fint(data: bytes) -> bytes:
+    if len(data) in LEGACY_SIZES:
+        return data
+    if len(data) not in FINT_SIZES:
+        raise FwpkError('Unknown BINH firmware layout')
+    end = len(data) - FINT.size
+    magic, fmt, a, n, _, b, m, _, _ = FINT.unpack_from(data, end)
+    if (magic, fmt, a, n, b, m) != (b'FINT', 0x10000, 0, end-0x17680, end-0x17680, 0x17680):
+        raise FwpkError('Invalid FINT layout')
+    trailer = bytearray(data[end:])
+    struct.pack_into('<I', trailer, 16, crc32(data[:b]))
+    struct.pack_into('<I', trailer, 28, crc32(data[b:end]))
+    struct.pack_into('<I', trailer, 32, crc32(trailer[:32]))
+    return data[:end] + trailer
+
+
+def check_firmware(data: bytes, version: int) -> None:
+    if not data.startswith(BINH + struct.pack('<I', version)):
+        raise FwpkError('Invalid BINH magic or version')
+    if refresh_fint(data) != data:
+        raise FwpkError('FINT CRC mismatch')
 
 
 @dataclass
@@ -119,10 +147,9 @@ class Container:
             blobs.append(section.data)
             offset += len(section.data)
         out = b"".join(table) + b"".join(blobs)
-        if check_limit and len(out) > CHIP_FLASH_LIMIT:
-            raise FwpkError(
-                f"image is {len(out)} bytes, codec flash limit is {CHIP_FLASH_LIMIT}"
-            )
+        if check_limit and any(s.type == SEC_FW and not 0 < s.size <= CHIP_FLASH_LIMIT
+                               for s in self.sections):
+            raise FwpkError(f"fw size outside offline policy (1..{CHIP_FLASH_LIMIT})")
         return out
 
     # -- helpers ---------------------------------------------------------

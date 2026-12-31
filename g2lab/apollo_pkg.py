@@ -41,7 +41,6 @@ def load_package(raw: bytes, path: str = "/firmware/codec.bin", *, verbose: bool
     """Run the Apollo-side checks against a candidate codec image."""
     log = _Recorder(verbose)
     result = LoadResult(ok=False)
-    result.image_size = len(raw)
 
     log(f"[codec.dfu]Start loading firmware package from file system: {path}")
 
@@ -120,11 +119,15 @@ def load_package(raw: bytes, path: str = "/firmware/codec.bin", *, verbose: bool
     )
     log(f"[codec.dfu]Firmware package version: {container.version:#010x}")
 
-    # The codec component is uploaded as at most 80 x 4 KiB blocks.
+    result.image_size = result.fw_size
     log(f"[codec.dfu]flash image size = {result.image_size}")
-    if result.image_size > fwpk.CHIP_FLASH_LIMIT:
+    if not result.image_size:
         log("[codec.dfu]flash image size err !")
-        result.errors.append("image larger than 80 blocks")
+        result.errors.append('empty fw image')
+        result.log = log.lines
+        return result
+    if result.image_size > fwpk.CHIP_FLASH_LIMIT:
+        result.errors.append('fw exceeds offline policy of 80 blocks')
         result.log = log.lines
         return result
 
