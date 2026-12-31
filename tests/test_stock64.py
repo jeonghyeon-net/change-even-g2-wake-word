@@ -40,6 +40,34 @@ class StockControls(unittest.TestCase):
         counts = s.summarize([(0, 5, '', 0, 'Hey Even', '')], [(0, 0), (1, 0)])
         self.assertEqual(counts['duplicate'], 1)
 
+    def test_erased_readout_keeps_second_output(self):
+        import relearn65 as r
+        head = r.process(s.reference())
+        zero = r.replace(head, np.zeros(125), 0)
+        other = r.replace(head, np.full(125, -127), 2.5)
+        self.assertEqual(r.replace(other, np.zeros(125), 0), zero)
+        self.assertEqual(zero[:2], bytes(2))
+        self.assertEqual(head[2:516], zero[2:516])
+        mask = np.frombuffer(head[4:516], '<u4')
+        index = 516
+        for row in mask:
+            if row & 128:
+                self.assertEqual(zero[index], 127)
+                index += 1
+            if row & 64:
+                self.assertEqual(zero[index], head[index])
+                index += 1
+        self.assertEqual(index, len(head))
+
+    def test_relearn_alignment(self):
+        import relearn65 as r
+        self.assertTrue(set(r.TRAIN).isdisjoint(r.TEST))
+        labels = [(2320, 3120, 'Hey Even'), (10000, 11200, 'Hi Even')]
+        hits, counts = r.score({(0, 100), (1, 100), (10, 101), (12, 101)}, labels)
+        self.assertEqual(hits, {(0, 100), (1, 101)})
+        self.assertEqual(counts['repeat', 100], 1)
+        self.assertEqual(counts['outside', 101], 1)
+
     @unittest.skipUnless(Path('/tmp/csky-tc/bin/csky-abiv2-elf-objdump').is_file(),
                          'requires the optional C-SKY toolchain')
     def test_queue_and_loser_suppression(self):
