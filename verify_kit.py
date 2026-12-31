@@ -191,7 +191,7 @@ def verify_files(files: dict[str, bytes], version: str, index_path: Path = INDEX
     blocking_issues = [
         "6개 구성 요소 OTA에 부트로더가 포함되고 기본 g2flash에는 구성 요소 선택 기능이 없음",
         f"{version} 메인 앱이 죽었을 때 검증된 복구 경로가 없음",
-        f"이 LAB 이미지의 {version} 실기 설치·부팅·코덱 적용 검증이 없음",
+        f"이 LAB 이미지의 {version} 실기 코덱 적용·호출어 동작 검증이 없음",
     ]
     if not codec_gate["version_changed"]:
         blocking_issues.insert(
