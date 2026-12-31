@@ -4,13 +4,36 @@ import json
 from pathlib import Path
 from hashlib import sha256
 from zipfile import ZipFile, ZipInfo
+
 from build_mix45 import build, evenota, KEY
+from g2lab import fwpk, version as codec_version
 
 ROOT = Path(__file__).resolve().parent
 FLASHER = 'a5c2a30406b3923dae3df73ca5a08ca9e50c306b14b2eb59fbde048330237f19'
 
 
-def prepare(version, flasher, directory):
+def bump_package_version(codec):
+    """Increment the codec FWPK package version and both embedded banners."""
+    container = fwpk.Container.parse(codec)
+    before = codec_version.check_consistency(container)
+    if not before['consistent']:
+        raise ValueError('Codec header and version banners already disagree')
+    new_version = container.version + 1
+    if new_version > 0xFFFFFFFF:
+        raise ValueError('Codec version overflow')
+    rebuilt = codec_version.set_version(container, new_version).build(check_limit=False)
+    if len(rebuilt) != len(codec):
+        raise ValueError('Codec version bump changed image size')
+    parsed = fwpk.Container.parse(rebuilt)
+    if not all(item['ok'] for item in parsed.verify()):
+        raise ValueError('Codec section CRC32 check failed after version bump')
+    after = codec_version.check_consistency(parsed)
+    if not after['consistent'] or after['header'] != codec_version.render(new_version):
+        raise ValueError('Codec header and version banners disagree after bump')
+    return rebuilt
+
+
+def prepare(version, flasher, directory, bump_codec=False):
     versions = {v['version']: v for v in json.loads((ROOT/'firmware/index.json').read_bytes())}
     if version not in versions:
         raise ValueError('Unknown stock version')
@@ -22,7 +45,10 @@ def prepare(version, flasher, directory):
     stock = (ROOT/'firmware'/f'{version}.bin').read_bytes()
     if sha256(stock).hexdigest() != versions[version]['sha256']:
         raise ValueError('Stock digest mismatch')
-    trial = evenota.replace_component(stock, KEY, build(stock))
+    patched_codec = build(stock)
+    if bump_codec:
+        patched_codec = bump_package_version(patched_codec)
+    trial = evenota.replace_component(stock, KEY, patched_codec)
     original = evenota.extract(stock, KEY)
     assert evenota.replace_component(trial, KEY, original) == stock
     def parts(image):
@@ -34,7 +60,8 @@ def prepare(version, flasher, directory):
     files['hashes.json'] = json.dumps(manifest, indent=2).encode()
     for name in ('preflight.py', 'INSTALL.md'):
         files[name] = (ROOT/name).read_bytes()
-    out = directory/f'G2-goraeya-{version}-lab.zip'
+    suffix = '-vbump' if bump_codec else ''
+    out = directory/f'G2-goraeya-{version}-lab{suffix}.zip'
     with ZipFile(out, 'x') as z:
         for name, data in files.items():
             z.writestr(ZipInfo(name), data)
@@ -48,5 +75,10 @@ if __name__ == '__main__':
     cli.add_argument('version')
     cli.add_argument('flasher', type=Path)
     cli.add_argument('--dir', type=Path, default=Path.cwd())
+    cli.add_argument(
+        '--bump-codec-version',
+        action='store_true',
+        help='also increment the codec FWPK header and all version banners (offline only)',
+    )
     args = cli.parse_args()
-    print(prepare(args.version, args.flasher, args.dir))
+    print(prepare(args.version, args.flasher, args.dir, args.bump_codec_version))

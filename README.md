@@ -24,10 +24,10 @@ Even Realities G2의 GX8002B 코덱에서 기존 Hey Even / Hi Even 대신 한�
 
 ### 전체 OTA 준비 (실기 미검증)
 
-[설치 전 점검](INSTALL.md) · [2.3.0.24 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1). 기기와 다른 버전의 패키지를 사용하지 않는다. 현재 확인된 기기와 같은 **2.5.1.12용 키트는 로컬에서만 빌드·오프라인 검증했고 설치하지 않았다**([실기 확인 기록](DEVICE.md)). 이 키트는 **NO-GO**다. 코덱 패키지 버전이 순정과 같은 `0.0.2.6`이라 DFU가 생략될 수 있고, 6개 전체 OTA가 부트로더까지 전송하며, 2.5.1.12 사망 렌즈 복구 경로가 검증되지 않았다. 새 키트를 생성하려면 고정한 g2flash 소스와 정확한 순정 버전을 지정한다. 기존 ZIP은 덮어쓰지 않는다.
+[설치 전 점검](INSTALL.md) · [2.3.0.24 실험 키트](https://github.com/jeonghyeon-net/change-even-g2-wake-word/releases/tag/ota-lab-v1). 기기와 다른 버전의 패키지를 사용하지 않는다. 현재 확인된 기기와 같은 **2.5.1.12용 키트는 로컬에서만 빌드·오프라인 검증했고 설치하지 않았다**([실기 확인 기록](DEVICE.md)). 기존 키트는 코덱 패키지 버전이 순정과 같은 `0.0.2.6`이라 DFU가 생략될 수 있다. 별도 오프라인 후보로 버전을 `0.0.2.7`로 올려 헤더·배너를 일치시킨 키트도 만들었지만, 6개 전체 OTA가 부트로더까지 전송하고 2.5.1.12 실기 검증·사망 렌즈 복구 경로가 없어 **둘 다 NO-GO**다. 새 키트를 생성하려면 고정한 g2flash 소스와 정확한 순정 버전을 지정한다. 기존 ZIP은 덮어쓰지 않는다.
 
 ```sh
-python3 verify_kit.py /path/to/G2-goraeya-2.5.1.12-lab 2.5.1.12 --ready
+python3 verify_kit.py /path/to/G2-goraeya-2.5.1.12-vbump-lab 2.5.1.12 --ready
 # 현재는 알려진 차단 사유가 있어 종료 코드 2 (NO-GO)
 ```
 
@@ -37,6 +37,8 @@ python3 verify_kit.py /path/to/G2-goraeya-2.5.1.12-lab 2.5.1.12 --ready
 git clone https://github.com/jimrandomh/g2flash.git
 git -C g2flash checkout --detach f37010b17ead24313626aab8882b4152d52bfd3c
 python3 prepare_ota.py 2.3.0.24 g2flash/g2flash.py
+# 2.5.1.12 오프라인 버전 증가 후보 (기존 ZIP은 유지, 실기 전송 금지)
+python3 prepare_ota.py 2.5.1.12 g2flash/g2flash.py --dir lab-output --bump-codec-version
 ```
 
 ### mix45 실험 코덱 만들기

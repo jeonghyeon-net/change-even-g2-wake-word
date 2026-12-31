@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from g2lab import evenota, fwpk, version
+from prepare_ota import bump_package_version
 from verify_kit import CODEC, KitError, verify_files, verify_kit
 
 
@@ -157,6 +158,24 @@ class VerifyKitTests(unittest.TestCase):
         index = self._write_index(build_image(build_codec(0x203, b"other")))
         with self.assertRaisesRegex(KitError, "not the pinned digest"):
             verify_files(self._files(self.stock, self.lab), self.version, index)
+
+    def test_bump_package_version_updates_header_and_banners(self):
+        bumped = bump_package_version(self.stock_codec)
+        self.assertEqual(len(bumped), len(self.stock_codec))
+        container = fwpk.Container.parse(bumped)
+        self.assertEqual(container.version, 0x204)
+        info = version.check_consistency(container)
+        self.assertTrue(info["consistent"])
+        self.assertEqual(info["header"], "0.0.2.4")
+        self.assertTrue(all(item["ok"] for item in container.verify()))
+
+    def test_bump_package_version_rejects_inconsistent_codec(self):
+        container = fwpk.Container.parse(self.stock_codec)
+        mismatched = version.set_version(container, 0x204, keep_banners=True).build(
+            check_limit=False
+        )
+        with self.assertRaisesRegex(ValueError, "already disagree"):
+            bump_package_version(mismatched)
 
 
 if __name__ == "__main__":
