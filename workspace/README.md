@@ -38,7 +38,7 @@ python3 workspace/setup_work.py     # 패치·모델 복사, 릴리스 약 780MB
 |세션 구축, Grus 정밀 검증(`exact66.py`), 패키징|불가|가능|
 |전송·재시작·버전 조회|불가|BlueZ가 있는 Linux만 가능|
 
-Grus C-model은 x86-64 Linux 정적 라이브러리다. 맥에서는 아래 컨테이너 안에서 돌린다. Apple 실리콘에서는 에뮬레이션이라 느리다.
+Grus C-model은 x86-64 Linux 정적 라이브러리다. 맥에서는 아래 컨테이너 안에서 돌린다. Apple 실리콘에서는 에뮬레이션이라 느리다. 이 이미지는 x86-64 Linux에서 podman으로 빌드해 확인했다. 컨테이너 안에서 0.0.3.3 모델에 FLEURS 평가 세션 하나를 Grus로 돌린 결과(1,497창, 첫 출력 최댓값 0.352)는 호스트 결과와 같았다. 맥에서 직접 빌드해 보지는 않았다.
 
 ```bash
 docker build --platform linux/amd64 -t g2-work workspace
