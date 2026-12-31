@@ -140,6 +140,12 @@ python3 read_case_status.py --port /dev/cu.usbserial-XXXX
 - macOS/Linux에서는 권한 문제로 시리얼 포트가 열리지 않을 수 있다. 그 경우 포트 권한을 확인한다.
 - 2026-12-31 재확인에서 케이스는 `1.2.57`, 양쪽 거치 감지, 배터리 4170 mV/100%, USB 연결을 보고했다. `DEA3` 응답에 선택 필드(`chEn`/`aging`/`otaGls`)가 없는 경우 도구는 해당 값을 `null`로 출력한다.
 
+### 5.1 NUS 진단 채널 무응답
+
+2026-12-31 재조회에서 위 NUS 진단 채널은 `AT^INFO\r\n`과 `AT^INFO\n` 각각에 대해 **응답 0바이트**였다. 왼쪽·오른쪽 렌즈 양쪽, `write-without-response`와 `write` 양쪽, 그리고 EUS(`5450`)로 `SecAuth`·`PipeRole`을 먼저 완료한 뒤 보낸 경우에도 같았다. 같은 연결에서 EUS 응답은 정상 수신되므로 연결·MTU(23)·notify 배선 문제가 아니며, 코덱 상태를 BLE로 다시 읽을 경로는 현재 없다. 남은 판단은 코덱 DFU 실패·조회 실패·미적용 중 어느 것인지이며, 순정 OTA 재전송만이 이를 구분할 수 있다.
+
+순정 `firmware/2.5.1.12.bin`은 `g2flash` 검사기로 6개 구성 요소(`codec` 330,012 B 포함)가 모두 통과했다. `g2flash`에는 버전 비교 게이트가 없고 `--stop-before heartbeat` 드라이런은 디스커버리까지만 수행해 쓰기가 없음을 확인했다.
+
 ## 6. 아직 하지 않은 것
 
 - 케이스 USB를 통한 안경 펌웨어 쓰기·복구
