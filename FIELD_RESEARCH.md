@@ -4,7 +4,7 @@
 
 ## 요약
 
-- **이 저장소의 ‘고래야’ OTA를 실물 안경에 설치했다는 공개 기록은 찾지 못했다.** 저장소 자체도 “전체 OTA 파일은 만들었지만 실물 설치·복구는 검증하지 않았다”고 명시한다.
+- **이 저장소의 ‘고래야’ OTA를 실물 안경에 설치해 호출어가 바뀌었다는 공개 기록은 찾지 못했다.** 이 저장소의 비공개 실기 기록에서는 오른쪽 렌즈에 1회 전송했지만 그쪽은 코덱이 없는 팔이었고, 실제 코덱이 있는 왼쪽은 아직 순정이다.
 - 다른 G2 커스텀 펌웨어에는 **실기 설치·일상 사용 사례가 여러 개** 있다. 대표적으로 `g2flash`/`Faceclaw` 계열, `SybilSight`의 이전 reviewed CFW, `g2-thai`의 2.5.1.12 오른쪽 전송, `damage-wm` 작성자의 양쪽 렌즈 일상 사용이 확인된다.
 - 다만 **2.5.1.12 양쪽 안경에 대한 검증된 커스텀 펌웨어 설치 경로는 아직 확인되지 않았다.**
   - `Faceclaw`는 stock 2.4.1.4까지를 validated로 두고, 2.5.1.12는 `newer-stock-unvalidated`로 분류한다.
@@ -83,7 +83,7 @@
 - **`g2flash` 이슈 #9**(2.4.0.24 리베이스 요청), **PR #4**(2.2.10.10 리베이스)는 실기 검증 결과가 확인되지 않았다.
 - **`evenRealities-openCFW`**: G2 `s200_v2.2.6.10` 기준 역공학/재구성 프로젝트. README는 pseudocode coverage/source completeness/byte equality가 아직 완료되지 않았고 G2/R1용 완전한 firmware replacement가 없다고 명시한다. 공개 릴리스는 확인되지 않았지만, 개발용 페어에 main-only 이미지를 시험하는 과정에서 **양쪽 렌즈가 복구 불가 상태가 된 실기 기록은 있다** (위 B). <https://github.com/kalanihelekunihi/evenRealities-openCFW>
 - **`jimrandomh/g2fast`**: 저장소가 비어 있다. 코드·릴리스·실기 근거 없음. <https://github.com/jimrandomh/g2fast>
-- **이 저장소의 ‘고래야’ 실험 OTA**: 오프라인 빌드·해시 검증만 했고 실물 설치·복구는 검증하지 않았다. 공개 설치 보고도 찾지 못했다. <https://github.com/jeonghyeon-net/change-even-g2-wake-word>
+- **이 저장소의 ‘고래야’ 실험 OTA**: 오프라인 빌드·해시 검증 후 오른쪽 렌즈에 1회 전송했지만, 오른쪽은 코덱이 없는 팔이었고 왼쪽은 미전송이다. 코덱 적용·호출어 변경·복구는 검증되지 않았다. 공개 설치 성공 보고도 찾지 못했다. <https://github.com/jeonghyeon-net/change-even-g2-wake-word>
 
 ## D. 커스텀 펌웨어 사례로 분류하지 않은 것
 
